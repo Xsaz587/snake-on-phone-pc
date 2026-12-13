@@ -275,6 +275,7 @@
   <div class="modal-backdrop hidden-ui ad-modal" id="adModal"><div class="modal"><div class="eyebrow" id="adEyebrow">REWARD VIDEO</div><h2 id="adTitle">Увеличить награды?</h2><p id="adText">Посмотри видео до конца, чтобы получить бонус к валюте.</p><video id="adVideo" controls preload="auto" playsinline></video><button class="primary-btn" id="recoverConfirm" disabled>Досмотреть видео</button><button class="ghost-btn" id="adClose" style="margin-left:7px">Закрыть</button><div class="ad-limit-note" id="adLimitNote"></div></div></div>
   <div class="toast" id="toast"></div>
   <script>
+    setTimeout(() => { const sp = document.getElementById('splash'); if (sp) { sp.classList.add('hide'); setTimeout(() => sp.remove(), 650); } }, 5000);
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
     const gridSize = 24;
