@@ -299,8 +299,9 @@
       ['Сыграй в режиме Hard {n} раз', 'hard', [1, 2, 3]], ['Собери {n} ядер в Rush', 'rush', [5, 10, 20]], ['Не врежься {n} секунд', 'clean', [30, 60, 120]]
     ];
     const missionCatalog = Array.from({ length: 100 }, (_, index) => { const template = missionTemplates[index % missionTemplates.length]; const values = template[2]; const value = values[Math.floor(index / missionTemplates.length) % values.length]; return { id: `mission-${index + 1}`, label: template[0].replace('{n}', value), type: template[1], goal: value, reward: 50 + (index % 10) * 15 }; });
+    const noBackendHost = location.protocol === 'file:' || /\.github\.io$/i.test(location.hostname);
     let apiBase = computeApiBase();
-    function computeApiBase() { if (location.protocol !== 'file:') return '/api'; const saved = (localStorage.getItem('neonSnakeServerUrl') || '').trim().replace(/\/+$/, ''); if (!saved) return ''; return `${/^https?:\/\//i.test(saved) ? saved : 'http://' + saved}/api`; }
+    function computeApiBase() { if (!noBackendHost) return '/api'; const saved = (localStorage.getItem('neonSnakeServerUrl') || '').trim().replace(/\/+$/, ''); if (!saved) return ''; return `${/^https?:\/\//i.test(saved) ? saved : 'http://' + saved}/api`; }
     const localStoreKey = 'neonSnakeOfflineProfiles';
     const activeProfileKey = 'neonSnakeActiveProfile';
     let profiles = {};
@@ -314,7 +315,7 @@
     loadSavedMusic();
     setTimeout(() => { const splash = document.getElementById('splash'); if (splash) { splash.classList.add('hide'); setTimeout(() => splash.remove(), 650); } }, 3600);
 
-    async function api(path, options = {}) { try { if (!apiBase && location.protocol === 'file:') throw new Error('NO_SERVER'); const response = await fetch(`${apiBase}${path}`, { headers: { 'Content-Type': 'application/json' }, ...options }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Ошибка сервера'); return data; } catch (error) { if (path.startsWith('/lobbies') || path.startsWith('/friends') || path.startsWith('/chats')) throw new Error(netErrorText(error)); return localApi(path, options); } }
+    async function api(path, options = {}) { try { if (!apiBase) throw new Error('NO_SERVER'); const response = await fetch(`${apiBase}${path}`, { headers: { 'Content-Type': 'application/json' }, ...options }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Ошибка сервера'); return data; } catch (error) { if (path.startsWith('/lobbies') || path.startsWith('/friends') || path.startsWith('/chats')) throw new Error(netErrorText(error)); return localApi(path, options); } }
     function netErrorText(error) { if (/NO_SERVER/.test(error.message)) return 'Сначала укажи адрес сервера — IP компьютера, где запущен server.py.'; return /fetch|network|failed|connect|refus|timeout/i.test(error.message || '') ? 'Нет связи с сервером. Проверь IP и что server.py запущен на ПК.' : error.message; }
     function localApi(path, options) { const saved = JSON.parse(localStorage.getItem(localStoreKey) || '{}'); const method = options.method || 'GET'; if (path === '/players' && method === 'GET') return Object.values(saved).map(profile => ({ id: profile.id, name: profile.name, profile })); if (path === '/players' && method === 'POST') { const body = JSON.parse(options.body || '{}'); const name = body.name?.trim(); if (!name) throw new Error('Имя не может быть пустым'); const profile = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), name, level: 1, xp: 0, coins: 0, best: 0, totalScore: 0, totalRuns: 0, skin: 'lime', unlocked: ['lime'], dailyDate: todayKey(), missions: dailyMissions(todayKey()) }; saved[profile.id] = profile; localStorage.setItem(localStoreKey, JSON.stringify(saved)); return profile; } const id = path.split('/').pop(); if (method === 'PUT') { const profile = JSON.parse(options.body); saved[id] = profile; localStorage.setItem(localStoreKey, JSON.stringify(saved)); return profile; } return saved[id]; }
     async function loadPlayers() { try { const players = await api('/players'); profiles = Object.fromEntries(players.map(item => [item.id, item.profile])); activeProfileId = players.some(item => item.id === localStorage.getItem(activeProfileKey)) ? localStorage.getItem(activeProfileKey) : players[0]?.id || ''; if (activeProfileId) localStorage.setItem(activeProfileKey, activeProfileId); renderPlayerList(players); if (!activeProfileId) openProfileModal(); else { renderAll(); applyTheme(profile().theme || 'dark'); document.getElementById('friendCodeLabel').textContent = `КОД: ${activeProfileId.slice(0,8).toUpperCase()}`; drawIdle(); loadFriends(); } } catch (error) { openProfileModal(); toast('Запустите server.py: ' + error.message); } }
@@ -473,9 +474,60 @@
     document.getElementById('closeCustomBtn').addEventListener('click', () => document.getElementById('customModal').classList.add('hidden-ui'));
     document.getElementById('avatarFileInput').addEventListener('change', e => { const file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return; if (file.size > 1000000) return toast('Файл слишком большой — максимум 1 МБ'); if (!['image/png','image/jpeg','image/gif','image/webp'].includes(file.type)) return toast('Поддерживаются PNG, JPEG, GIF и WebP'); const reader = new FileReader(); reader.onload = () => { const p = profile(); if (!p) return; p.avatarImageUnlocked = true; p.avatarImg = reader.result; save(); renderAll(); renderCustomModal(); toast('Аватар обновлён и сохранён'); }; reader.onerror = () => toast('Не удалось прочитать изображение'); reader.readAsDataURL(file); });
     document.getElementById('chatImageInput').addEventListener('change', e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) sendChatImage(file); });
-    if (location.protocol === 'file:') { document.getElementById('serverRow').classList.remove('hidden-ui'); document.getElementById('serverHint').classList.remove('hidden-ui'); document.getElementById('serverUrlInput').value = localStorage.getItem('neonSnakeServerUrl') || ''; }
+    if (noBackendHost) { document.getElementById('serverRow').classList.remove('hidden-ui'); document.getElementById('serverHint').classList.remove('hidden-ui'); document.getElementById('serverUrlInput').value = localStorage.getItem('neonSnakeServerUrl') || ''; }
     document.getElementById('saveServerBtn').addEventListener('click', () => { const value = document.getElementById('serverUrlInput').value.trim(); localStorage.setItem('neonSnakeServerUrl', value); apiBase = computeApiBase(); loadPlayers(); toast(value ? 'Адрес сервера сохранён' : 'Адрес сервера очищен'); });
     async function createProfile() { const input = document.getElementById('profileInput'); const name = input.value.trim(); if (!name) return input.focus(); try { const p = await api('/players', { method: 'POST', body: JSON.stringify({ name }) }); profiles[p.id] = p; activeProfileId = p.id; localStorage.setItem(activeProfileKey, activeProfileId); closeProfileModal(); input.value = ''; renderAll(); applyTheme(p.theme || 'dark'); document.getElementById('friendCodeLabel').textContent = `КОД: ${p.id.slice(0,8).toUpperCase()}`; await loadFriends(); drawIdle(); toast(`Профиль ${name} создан на сервере`); } catch (error) { toast(error.message); } }
-  </script>
+  
+    /* ===== Картинки для кнопок управления: but1.png … but4.png ===== */
+    (function () {
+      // Порядок можно поменять тут: какой файл какой кнопке соответствует
+      const files = { up: 'but1.png', down: 'but2.png', left: 'but3.png', right: 'but4.png' };
+      const arrows = { up: '▲', down: '▼', left: '◀', right: '▶' };
+      const dirName = { '0,-1': 'up', '0,1': 'down', '-1,0': 'left', '1,0': 'right' };
+      const KEY = 'neonSnakeButtonImages';
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+      const dpad = document.querySelector('.dpad');
+      if (!dpad) return;
+      const notice = document.createElement('div');
+      notice.style.cssText = 'display:none;margin:10px auto 0;max-width:260px;text-align:center;font:11px "DM Mono",monospace;color:#ffae63;line-height:1.5';
+      notice.innerHTML = 'Не найдены картинки кнопок: but1.png, but2.png, but3.png, but4.png.<br>Положи их рядом с index.html или выбери здесь.<br><button type="button" class="ghost-btn" style="margin-top:8px">Выбрать кнопки</button><input type="file" accept="image/*" multiple hidden>';
+      dpad.after(notice);
+      const picker = notice.querySelector('input');
+      notice.querySelector('button').addEventListener('click', () => picker.click());
+
+      function setButton(btn) {
+        const name = dirName[btn.dataset.dir];
+        btn.innerHTML = '';
+        const img = new Image();
+        img.alt = '';
+        img.draggable = false;
+        img.onerror = () => { btn.textContent = arrows[name]; notice.style.display = 'block'; };
+        img.onload = () => {
+          if (![...dpad.querySelectorAll('[data-dir]')].some(b => b.textContent === arrows[dirName[b.dataset.dir]])) notice.style.display = 'none';
+        };
+        img.src = saved[name] || files[name];
+        btn.appendChild(img);
+      }
+      function applyAll() { dpad.querySelectorAll('[data-dir]').forEach(setButton); }
+
+      picker.addEventListener('change', () => {
+        [...picker.files].forEach(file => {
+          const m = file.name.match(/but\s*([1-4])/i);
+          if (!m) return;
+          const name = Object.keys(files)[Number(m[1]) - 1];
+          const reader = new FileReader();
+          reader.onload = () => {
+            saved[name] = reader.result;
+            try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+            applyAll();
+          };
+          reader.readAsDataURL(file);
+        });
+        picker.value = '';
+      });
+      applyAll();
+    })();
+</script>
 </body>
 </html>
