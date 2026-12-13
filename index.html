@@ -311,7 +311,7 @@
     loadPlayers();
     loadAdList();
     loadSavedMusic();
-    setTimeout(() => { const splash = document.getElementById('splash'); if (splash) { splash.classList.add('hide'); setTimeout(() => splash.remove(), 650); } }, 3600);
+    setTimeout(() => { const splash = document.getElementById('splash'); if (splash) { splash.classList.add('hide'); setTimeout(() => splash.remove(), 650); } }, 500);
 
     async function api(path, options = {}) { try { if (!apiBase && location.protocol === 'file:') throw new Error('NO_SERVER'); const response = await fetch(`${apiBase}${path}`, { headers: { 'Content-Type': 'application/json' }, ...options }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Ошибка сервера'); return data; } catch (error) { if (path.startsWith('/lobbies') || path.startsWith('/friends') || path.startsWith('/chats')) throw new Error(netErrorText(error)); return localApi(path, options); } }
     function netErrorText(error) { if (/NO_SERVER/.test(error.message)) return 'Сначала укажи адрес сервера — IP компьютера, где запущен server.py.'; return /fetch|network|failed|connect|refus|timeout/i.test(error.message || '') ? 'Нет связи с сервером. Проверь IP и что server.py запущен на ПК.' : error.message; }
