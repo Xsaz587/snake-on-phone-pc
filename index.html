@@ -388,6 +388,66 @@
     body.playing .mtoast .mt-ico { left:8px !important; top:6px !important; width:24px !important; height:24px !important; border-radius:8px !important; font-size:12px !important; }
     body.playing .mtoast .mt-eq { right:14px !important; top:11px !important; }
     body.media-open.playing .toast { top:calc(58px + env(safe-area-inset-top,0px)); }
+
+    /* ===== v1.1.7 polish: Dynamic Island + real analog stick ===== */
+    .mtoast {
+      top:calc(7px + env(safe-area-inset-top,0px)); width:126px; height:38px;
+      border-radius:22px; background:rgba(8,9,12,.97); border:1px solid rgba(255,255,255,.09);
+      box-shadow:0 10px 34px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.07);
+      backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+      transform:translate(-50%,-155%) scale(.88);
+      transition:transform .62s cubic-bezier(.16,1,.3,1),width .48s cubic-bezier(.16,1,.3,1),
+        height .48s cubic-bezier(.16,1,.3,1),border-radius .4s ease,opacity .25s ease;
+      cursor:pointer; z-index:60;
+    }
+    .mtoast.show { transform:translate(-50%,0) scale(1); }
+    .mtoast.open { width:min(360px,calc(100vw - 26px)); height:158px; border-radius:27px; }
+    .mtoast .mt-ico { left:7px;top:7px;width:24px;height:24px;border-radius:7px;
+      display:grid;place-items:center;background:linear-gradient(145deg,#f45b78,#a52e63);
+      color:white;font-size:14px;font-weight:700; }
+    .mtoast.open .mt-ico { left:16px;top:18px;width:66px;height:66px;border-radius:14px;font-size:28px; }
+    .mt-mini { position:absolute;left:39px;right:30px;top:0;height:36px;display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0; }
+    .mt-mini-title { color:#f4f4f6;font:600 10px -apple-system,BlinkMacSystemFont,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+    .mtoast.open .mt-mini { opacity:0; }
+    .mtoast .mt-eq { position:static;flex:none;height:15px;gap:2px; }
+    .mtoast .mt-eq i { width:3px;height:4px;background:#f36b91;border-radius:3px; }
+    .mtoast .mt-body { left:94px;right:15px;top:17px;bottom:12px;opacity:0; }
+    .mtoast.open .mt-body { opacity:1; }
+    .mtoast.open .mt-ico {left:16px;top:18px;width:66px;height:66px;border-radius:14px;font-size:28px;}
+    .mtoast.open .mt-eq {position:static;right:auto;top:auto;}
+    .mtoast .mt-now { color:#f06c91;font:600 8px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.13em;margin-bottom:4px; }
+    .mtoast .mt-title { color:#fff;font:650 14px -apple-system,BlinkMacSystemFont,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+    .mtoast .mt-sub { color:#a1a1aa;font:10px -apple-system,BlinkMacSystemFont,sans-serif;margin:3px 0 8px; }
+    .mt-progress {height:3px;background:#34343a;border-radius:9px;overflow:hidden;margin:0 0 9px;}
+    .mt-progress i {display:block;width:0;height:100%;background:#f06c91;border-radius:inherit;transition:width .2s linear;}
+    .mtoast .mt-ctl {display:flex;gap:7px;}
+    .mtoast .mt-ctl button {height:27px;border-radius:9px;background:#25252b;color:#f5f5f7;font-size:12px;}
+    .mtoast .mt-ctl button:nth-child(2) {background:#f5f5f7;color:#111;width:44px;}
+    .mtoast #mtLoop {flex:2;font-size:9px;}
+    body.media-open .toast {top:calc(54px + env(safe-area-inset-top,0px));}
+    body.media-open.island-open .toast {top:calc(174px + env(safe-area-inset-top,0px));}
+    body.playing .mtoast {width:126px!important;height:38px!important;border-radius:22px!important;opacity:1;pointer-events:auto!important;cursor:pointer;}
+    body.playing .mtoast .mt-body {opacity:0!important;pointer-events:none!important;}
+    body.playing .mtoast .mt-ico {left:7px!important;top:7px!important;width:24px!important;height:24px!important;border-radius:7px!important;}
+    body.playing .mtoast .mt-mini {opacity:1;}
+    .dpad.joy-mode {display:flex;align-items:center;justify-content:center;gap:24px;min-height:174px;}
+    .dpad.joy-mode .dpad-btn:not(.dpad-pause) {display:none;}
+    .analog-joystick {display:none;flex-direction:column;align-items:center;gap:8px;touch-action:none;user-select:none;-webkit-user-select:none;}
+    .dpad.joy-mode .analog-joystick {display:flex;}
+    .joy-ring {width:142px;height:142px;border-radius:50%;position:relative;display:grid;place-items:center;
+      background:radial-gradient(circle at 35% 28%,#343a46,#171b24 65%,#10131a);
+      border:1px solid #566174;box-shadow:inset 0 5px 16px #080a0f,0 8px 24px rgba(0,0,0,.25);}
+    .joy-ring::before {content:'';position:absolute;inset:12px;border:1px dashed rgba(255,255,255,.12);border-radius:50%;}
+    .joy-knob {width:70px;height:70px;border-radius:50%;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+      display:grid;place-items:center;background:linear-gradient(145deg,#f0525d,#a91f35);
+      border:2px solid #ff8790;box-shadow:inset 0 5px 9px rgba(255,255,255,.28),0 7px 14px rgba(0,0,0,.45);
+      transition:box-shadow .12s;}
+    .joy-knob span {width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.5);box-shadow:inset 0 2px 4px rgba(0,0,0,.2);}
+    .analog-joystick.active .joy-knob {box-shadow:inset 0 5px 9px rgba(255,255,255,.28),0 0 0 5px rgba(240,82,93,.15),0 7px 14px rgba(0,0,0,.45);}
+    .analog-joystick small {font:9px 'DM Mono',monospace;letter-spacing:.12em;color:var(--muted);}
+    @media(max-width:760px){.dpad.joy-mode{min-height:164px;gap:16px}.joy-ring{width:132px;height:132px}.joy-knob{width:66px;height:66px}}
+    @media(prefers-reduced-motion:reduce){.mtoast,.mtoast *,.joy-knob{transition:none!important;animation:none!important}}
+
   </style>
 </head>
 <body>
@@ -431,7 +491,7 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
         <div class="board-head"><div><div class="eyebrow">SECTOR 07 · SOLO RUN</div><h2 class="board-title">Охота за светом</h2><div class="board-copy">Собери энергию, разгонись и не врежься в собственный след.</div></div><div class="live-chip" id="statusChip">● READY</div></div>
         <div class="mode-switch"><button id="modeSnake" class="active">Змейка</button><button id="modeTetris">Тетрис</button></div>
         <div class="panel game-card" id="gameArea"><canvas id="tetris" width="300" height="600"></canvas><canvas id="game" width="720" height="720"></canvas><button class="game-stop-btn" id="stopBtn" aria-label="Остановить забег">■ Стоп</button><div class="game-emotes hidden-ui" id="gameEmotes"><button data-lobby-emote="😀" aria-label="Улыбка">😀</button><button data-lobby-emote="😂" aria-label="Смех">😂</button><button data-lobby-emote="❤️" aria-label="Сердце">❤️</button><button data-lobby-emote="🔥" aria-label="Огонь">🔥</button></div><div class="canvas-overlay"><div class="overlay-inner" id="overlay"><div class="overlay-kicker" id="overlayKicker">RUN INITIALIZED</div><h3 class="overlay-title" id="overlayTitle">Готовы?</h3><p class="overlay-text" id="overlayText">Нажми пробел или кнопку ниже, чтобы войти в сектор.</p><button class="primary-btn" id="startBtn" style="margin-top:17px; pointer-events:auto">Начать забег</button></div></div></div>
-        <div class="dpad"><button class="dpad-btn dpad-up" data-dir="0,-1" aria-label="Вверх"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/><path d="M57 32 L39 50 L57 68"/></svg></button><button class="dpad-btn dpad-left" data-dir="-1,0" aria-label="Влево"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/><path d="M57 32 L39 50 L57 68"/></svg></button><button class="dpad-btn dpad-pause" id="dpadPause" aria-label="Пауза">⏯</button><button class="dpad-btn dpad-right" data-dir="1,0" aria-label="Вправо"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/><path d="M57 32 L39 50 L57 68"/></svg></button><button class="dpad-btn dpad-down" data-dir="0,1" aria-label="Вниз"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/><path d="M57 32 L39 50 L57 68"/></svg></button></div>
+        <div class="dpad" id="gameControls"><button class="dpad-btn dpad-up" data-dir="0,-1" aria-label="Вверх"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/><path d="M57 32 L39 50 L57 68"/></svg></button><button class="dpad-btn dpad-left" data-dir="-1,0" aria-label="Влево"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/><path d="M57 32 L39 50 L57 68"/></svg></button><button class="dpad-btn dpad-pause" id="dpadPause" aria-label="Пауза">⏯</button><button class="dpad-btn dpad-right" data-dir="1,0" aria-label="Вправо"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/><path d="M57 32 L39 50 L57 68"/></svg></button><button class="dpad-btn dpad-down" data-dir="0,1" aria-label="Вниз"> <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/><path d="M57 32 L39 50 L57 68"/></svg></button><div class="analog-joystick" id="analogJoystick" aria-label="Аналоговый джойстик"><div class="joy-ring"><div class="joy-knob" id="joyKnob"><span></span></div></div><small>ДВИГАЙ ДЖОЙСТИК</small></div></div>
         <div class="dpad-credit">Кнопки назад — значок by Rami McMin on <a href="https://icon-icons.com/ru/authors/605-rami-mcmin" target="_blank" rel="noopener">Icon-Icons.com</a></div>
         <div class="controls"><span>Управление: <b style="color:var(--text)">WASD / стрелки</b>, кнопки под полем, или веди мышкой / пальцем — змейка следует за указателем</span><div class="keys"><kbd>SPACE</kbd><span>пауза</span></div></div>
         <div class="stats-strip"><div class="stat"><div class="stat-label">ТЕКУЩИЙ СЧЁТ</div><div class="stat-value" id="scoreValue">0000</div></div><div class="stat"><div class="stat-label">ДЛИНА</div><div class="stat-value" id="lengthValue">03</div></div><div class="stat"><div class="stat-label">ЛУЧШИЙ ЗАБЕГ</div><div class="stat-value" id="bestValue">0000</div></div><div class="stat"><div class="stat-label">МУЛЬТИПЛИКАТОР</div><div class="stat-value" id="multiplierValue">x1.0</div></div></div>
@@ -454,7 +514,7 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
   <div class="modal-backdrop hidden-ui" id="lobbyModal"><div class="modal"><div class="eyebrow">ARENA HUB · ONLINE LOBBY</div><h2 id="lobbyTitle">Создать арену</h2><p id="lobbyDescription">Пригласите друзей кодом. Матч начнётся только после готовности всех участников.</p><div id="lobbySetup"><div class="modal-row"><button class="primary-btn" id="createLobbyBtn">Создать арену</button><input class="input" id="lobbyCodeInput" maxlength="6" placeholder="КОД" style="text-transform:uppercase"><button class="ghost-btn" id="joinLobbyBtn">Войти</button></div><div class="server-row hidden-ui" id="serverRow"><input class="input" id="serverUrlInput" placeholder="IP ПК с server.py, напр. 192.168.1.50:8000" autocomplete="off"><button class="ghost-btn" id="saveServerBtn" title="Сохранить адрес сервера">✓</button></div><p class="server-hint hidden-ui" id="serverHint">Телефон и ПК должны быть в одной сети Wi-Fi. Узнать IP на ПК: ipconfig → IPv4. На ПК поле не нужно.</p></div><div id="lobbyRoom" class="hidden-ui"><div class="eyebrow" style="text-align:center">КОД ПРИГЛАШЕНИЯ</div><div class="lobby-code" id="lobbyCode">------</div><div class="lobby-note" id="lobbyStatus">Подключаем игроков...</div><div class="lobby-players" id="lobbyPlayers"></div><div class="lobby-emotes"><button class="quick-emote" data-lobby-emote="😀">😀</button><button class="quick-emote" data-lobby-emote="😂">😂</button><button class="quick-emote" data-lobby-emote="❤️">❤️</button><button class="quick-emote" data-lobby-emote="🔥">🔥</button><button class="quick-emote" data-lobby-emote="👏">👏</button><button class="quick-emote" data-lobby-emote="😮">😮</button></div><div class="lobby-actions"><button class="primary-btn" id="readyBtn">Готово</button><button class="primary-btn hidden-ui" id="startLobbyBtn">Начать матч</button><button class="ghost-btn" id="leaveLobbyBtn">Выйти из арены</button></div></div><button class="ghost-btn" id="closeLobbyBtn" style="margin-top:10px">Закрыть</button></div></div>
   <div class="modal-backdrop hidden-ui" id="customModal"><div class="modal"><div class="eyebrow">PROFILE STUDIO</div><h2>Кастомизация</h2><p>Эмодзи, цвет аватара и фото/GIF — бесплатно. Свой градиент змейки стоит 200 ◈ и сохраняется в профиле.</p><div class="custom-section"><div class="custom-label"><span>Эмодзи аватара</span><span class="owned-tag">FREE</span></div><div class="emoji-grid" id="emojiGrid"></div></div><div class="custom-section"><div class="custom-label"><span>Цвет аватара</span><span class="owned-tag">FREE</span></div><div class="swatch-grid" id="avatarSwatches"></div></div><div class="custom-section"><div class="custom-label"><span>Свой градиент змейки</span><span class="price-tag" id="customColorPrice">200 ◈</span></div><div class="color-row" id="customColorRow"></div></div><div class="custom-section"><div class="custom-label"><span>Фото / GIF аватара</span><span class="owned-tag" id="avatarImgPrice">БЕСПЛАТНО</span></div><div class="color-row" id="avatarImgRow"></div><input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/gif,image/webp" class="hidden-ui"></div><div class="custom-section"><div class="custom-label"><span>Кнопки управления</span><span class="owned-tag">FREE</span></div><div class="theme-picker" id="dpadStylePicker"><button data-dpad="circle">Классика</button><button data-dpad="ps5">PS5</button><button data-dpad="joy">Джойстик</button></div></div><div class="custom-section"><div class="custom-label"><span>Праздничная тема</span><span class="owned-tag">FREE</span></div><div class="theme-picker" id="seasonPicker"><button data-season="auto">Авто</button><button data-season="ny">Новый год</button><button data-season="hw">Хэллоуин</button><button data-season="off">Выкл</button></div></div><button class="ghost-btn" id="closeCustomBtn" style="margin-top:6px">Закрыть</button></div></div>
   <div class="modal-backdrop hidden-ui ad-modal" id="adModal"><div class="modal"><div class="eyebrow" id="adEyebrow">REWARD VIDEO</div><h2 id="adTitle">Увеличить награды?</h2><p id="adText">Посмотри видео до конца, чтобы получить бонус к валюте.</p><video id="adVideo" controls preload="auto" playsinline></video><button class="primary-btn" id="recoverConfirm" disabled>Досмотреть видео</button><button class="ghost-btn" id="adClose" style="margin-left:7px">Закрыть</button><div class="ad-limit-note" id="adLimitNote"></div></div></div>
-  <button class="mfab" id="mediaFab" hidden aria-label="Музыка">♪</button><div class="mtoast" id="mediaToast"><div class="mt-ico">♪</div><div class="mt-eq"><i></i><i></i><i></i></div><div class="mt-body"><div class="mt-title" id="mtTitle">—</div><div class="mt-sub" id="mtSub"></div><div class="mt-ctl"><button id="mtPrev" title="Предыдущий">⏮</button><button id="mtPlay" title="Играть / пауза">▶</button><button id="mtNext" title="Следующий">⏭</button><button id="mtLoop" title="Повтор"></button></div></div></div>
+  <button class="mfab" id="mediaFab" hidden aria-label="Музыка">♪</button><div class="mtoast" id="mediaToast" role="button" aria-label="Музыкальный плеер"><div class="mt-ico" id="mtArtwork">♫</div><div class="mt-mini"><span class="mt-mini-title" id="mtMiniTitle">NEON PLAYER</span><span class="mt-eq"><i></i><i></i><i></i></span></div><div class="mt-body"><div class="mt-now">СЕЙЧАС ИГРАЕТ</div><div class="mt-title" id="mtTitle">—</div><div class="mt-sub" id="mtSub"></div><div class="mt-progress"><i id="mtProgress"></i></div><div class="mt-ctl"><button id="mtPrev" title="Предыдущий">⏮</button><button id="mtPlay" title="Играть / пауза">▶</button><button id="mtNext" title="Следующий">⏭</button><button id="mtLoop" title="Повтор"></button></div></div></div>
   <div class="toast" id="toast"></div>
   <script>
     setTimeout(() => { const sp = document.getElementById('splash'); if (sp) { sp.classList.add('hide'); setTimeout(() => sp.remove(), 650); } }, 5000);
@@ -574,10 +634,11 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
     document.querySelectorAll('[data-speed]').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('[data-speed]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); gameState.speed = btn.dataset.speed; document.getElementById('speedLabel').textContent = btn.dataset.speed.toUpperCase(); }));
     let recoveryMissionId = null;
     let adMode = 'recovery';
-    let adVideos = ['ads.mp4', 'ads1.mp4', 'ads2.mp4', 'ads3.mp4', 'ads4.mp4'];
+    let adVideos = ["ads.mp4", "ads1.mp4", "ads2.mp4", "ads3.mp4", "ads4.mp4", "ads5.mp4", "ads6.mp4", "ads7.mp4", "ads8.mp4", "ads9.mp4", "ads10.mp4", "ads11.mp4", "ads12.mp4"];
     const AD_LIMIT = 5;
     const AD_COIN_REWARD = 100;
-    async function loadAdList() { try { const list = await api('/ads'); if (Array.isArray(list) && list.length) adVideos = list; } catch (error) { /* офлайн-режим: используем локальный список */ } }
+    function mergeAdVideos(list) { if (!Array.isArray(list)) return; const clean = list.filter(item => typeof item === 'string' && item.trim()).map(item => item.trim()); if (!clean.length) return; adVideos = [...new Set([...adVideos, ...clean])]; }
+    async function loadAdList() { try { const list = await api('/ads'); mergeAdVideos(list); } catch (error) { /* офлайн-режим: используем локальный список */ } }
     function adsLeftThisHour() { const p = profile(); if (!p) return AD_LIMIT; const hourAgo = Date.now() - 3600000; p.adViews = (p.adViews || []).filter(t => t > hourAgo); return Math.max(0, AD_LIMIT - p.adViews.length); }
     function updateAdNote() { const note = document.getElementById('adLimitNote'); if (note) note.textContent = adMode === 'interstitial' ? 'Показ не расходует лимит бонусной рекламы.' : `Случайный ролик · осталось в этом часе: ${adsLeftThisHour()} / ${AD_LIMIT}`; }
     function playRewardVideo() { const video = document.getElementById('adVideo'); const src = window.nextAdSrc ? window.nextAdSrc() : adVideos[Math.floor(Math.random() * adVideos.length)]; if (video.getAttribute('src') !== src) video.src = src; video.controls = true; video.muted = false; video.volume = 1; video.currentTime = 0; video.load(); video.play().catch(() => { toast('Нажмите ▶ на видео, чтобы запустить рекламу'); }); }
@@ -734,13 +795,57 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
       };
       const names = { '0,-1': 'up', '0,1': 'down', '-1,0': 'left', '1,0': 'right' };
       function applyDpad(style) {
-        dpad.classList.remove('st-ps5', 'st-joy'); if (style !== 'circle') dpad.classList.add('st-' + style);
+        dpad.classList.remove('st-ps5', 'st-joy', 'joy-mode'); if (style !== 'circle') dpad.classList.add('st-' + style); dpad.classList.toggle('joy-mode', style === 'joy');
         dpad.querySelectorAll('[data-dir]').forEach(b => { b.innerHTML = icon(style, names[b.dataset.dir]); });
         document.querySelectorAll('[data-dpad]').forEach(b => b.classList.toggle('active', b.dataset.dpad === style));
         try { localStorage.setItem('neonSnakeDpadStyle', style); } catch (e) {}
       }
       document.querySelectorAll('[data-dpad]').forEach(b => b.addEventListener('click', () => applyDpad(b.dataset.dpad)));
+
       applyDpad(localStorage.getItem('neonSnakeDpadStyle') || 'circle');
+
+      // Настоящий аналоговый джойстик: направление определяется углом и порогом отклонения.
+      const analog = $('analogJoystick'), joyRing = analog.querySelector('.joy-ring'), joyKnob = $('joyKnob');
+      let joyPointer = null, joyLastDirection = '';
+      function resetJoy() {
+        joyPointer = null; joyLastDirection = ''; analog.classList.remove('active');
+        joyKnob.style.left = '50%'; joyKnob.style.top = '50%';
+      }
+      function steerJoystick(e) {
+        if (joyPointer !== e.pointerId) return;
+        const r = joyRing.getBoundingClientRect();
+        const cx = r.left + r.width/2, cy = r.top + r.height/2;
+        let dx = e.clientX-cx, dy = e.clientY-cy;
+        const max = r.width*.29, distance = Math.hypot(dx,dy);
+        if (distance > max) { dx = dx/distance*max; dy = dy/distance*max; }
+        joyKnob.style.left = `calc(50% + ${dx}px)`;
+        joyKnob.style.top = `calc(50% + ${dy}px)`;
+        if (distance < r.width*.16) return;
+        const dir = Math.abs(dx) > Math.abs(dy)
+          ? (dx > 0 ? '1,0' : '-1,0')
+          : (dy > 0 ? '0,1' : '0,-1');
+        if (dir !== joyLastDirection) {
+          joyLastDirection = dir;
+          const [x,y] = dir.split(',').map(Number);
+          if (document.body.classList.contains('mode-tetris')) {
+            const target = dpad.querySelector(`[data-dir="${dir}"]`);
+            if (target) target.dispatchEvent(new PointerEvent('pointerdown', { bubbles:true, cancelable:true }));
+          } else {
+            if (typeof startGame === 'function' && !gameState.running) startGame();
+            if (typeof setDirection === 'function') setDirection(x,y);
+          }
+        }
+      }
+      analog.addEventListener('pointerdown', e => {
+        if (!dpad.classList.contains('joy-mode')) return;
+        e.preventDefault(); e.stopPropagation(); joyPointer = e.pointerId;
+        joyLastDirection = ''; analog.classList.add('active');
+        analog.setPointerCapture(e.pointerId); steerJoystick(e);
+      });
+      analog.addEventListener('pointermove', e => { if (joyPointer === e.pointerId) { e.preventDefault(); steerJoystick(e); } });
+      analog.addEventListener('pointerup', e => { if (joyPointer === e.pointerId) resetJoy(); });
+      analog.addEventListener('pointercancel', resetJoy);
+
 
       // --- плейлист ---
       const audio = $('musicAudio'), box = $('mediaToast');
@@ -757,15 +862,15 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
         $('mtLoop').textContent = modeText[mode];
         $('mtPlay').textContent = audio.paused ? '▶' : 'Ⅱ'; box.classList.toggle('eq-on', !audio.paused);
       }
-      function setTitle() { const t = tracks[idx]; $('mtTitle').textContent = t ? t.name : '—'; $('mtSub').textContent = `Трек ${tracks.length ? idx + 1 : 0} из ${tracks.length}`; }
-      function setOpen(v) { box.classList.toggle('open', v); document.body.classList.toggle('island-open', v); }
+      function setTitle() { const t = tracks[idx]; const name = t ? t.name : '—'; $('mtTitle').textContent = name; $('mtMiniTitle').textContent = name; $('mtSub').textContent = `ТРЕК ${tracks.length ? idx + 1 : 0} ИЗ ${tracks.length}`; }
+      function setOpen(v) { box.classList.toggle('open', v); document.body.classList.toggle('island-open', v); box.setAttribute('aria-expanded', String(v)); }
       function showMedia() {
         if (swapping) return;
         const first = !box.classList.contains('show');
         box.classList.add('show'); document.body.classList.add('media-open');
         clearTimeout(hideT); clearTimeout(openT);
-        if (first) openT = setTimeout(() => setOpen(true), 260); else setOpen(true);
-        hideT = setTimeout(() => { if (audio.paused) hideMedia(); else setOpen(false); }, audio.paused ? 5000 : 3800);
+        if (first) openT = setTimeout(() => setOpen(true), 390); else setOpen(true);
+        hideT = setTimeout(() => { if (audio.paused) hideMedia(); else setOpen(false); }, audio.paused ? 5200 : 4600);
       }
       function hideMedia() { clearTimeout(openT); setOpen(false); box.classList.remove('show'); document.body.classList.remove('media-open'); }
       function select(i, play) {
@@ -790,7 +895,7 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
       const playPause = () => { if (!tracks.length) return; if (audio.paused) audio.play().catch(() => toast('Нажми ещё раз')); else audio.pause(); };
       const oldClear = window.clearSavedMusic;
       async function clearAll() { try { if (oldClear) await oldClear(); } catch (e) {} await tx('readwrite', st => st.clear()); tracks = []; idx = 0; audio.pause(); audio.removeAttribute('src'); hideMedia(); refresh(); setTitle(); }
-      const ready = reload().then(() => { if (idx >= tracks.length) idx = 0; if (tracks.length) select(idx, false); else refresh(); });
+      const ready = reload().then(() => { if (idx >= tracks.length) idx = 0; if (tracks.length) select(idx, false); else { refresh(); setTitle(); } });
       window.setMusicTrack = async t => { await ready; if (t && !tracks.length) await add([new File([t.blob], t.name, { type: t.blob.type || 'audio/mpeg' })]); };
       window.saveMusicFile = f => add([f]);
       window.toggleMusic = playPause;
@@ -807,7 +912,9 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
       $('mtPlay').onclick = () => { playPause(); showMedia(); };
       $('mtLoop').onclick = () => { mode = mode === 'list' ? 'one' : mode === 'one' ? 'off' : 'list'; audio.loop = mode === 'one'; localStorage.setItem('neonLoopMode', mode); refresh(); showMedia(); };
       $('mediaFab').onclick = () => box.classList.contains('show') ? hideMedia() : showMedia();
-      box.addEventListener('click', e => { if (e.target.closest('button')) showMedia(); else if (box.classList.contains('open')) setOpen(false); else showMedia(); });
+      box.addEventListener('click', e => { if (e.target.closest('button')) { clearTimeout(hideT); showMedia(); } else if (box.classList.contains('open')) { clearTimeout(hideT); setOpen(false); } else showMedia(); });
+      audio.addEventListener('timeupdate', () => { const pct = audio.duration ? audio.currentTime/audio.duration*100 : 0; $('mtProgress').style.width = `${pct}%`; });
+      audio.addEventListener('loadedmetadata', () => { $('mtProgress').style.width = '0%'; });
     })();
 
     /* ===== Реклама: без повторов подряд + список из ads.json ===== */
@@ -833,7 +940,7 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
       // список роликов из ads.json рядом с index.html (если файла нет, остаётся встроенный список)
       try {
         const x = new XMLHttpRequest(); x.open('GET', 'ads.json');
-        x.onload = () => { try { const l = JSON.parse(x.responseText); if (Array.isArray(l)) { const names = l.filter(n => typeof n === 'string' && n.trim()); if (names.length) adVideos = names; } } catch (e) {} };
+        x.onload = () => { try { const l = JSON.parse(x.responseText); if (Array.isArray(l)) mergeAdVideos(l); } catch (e) {} };
         x.onerror = () => {}; x.send();
       } catch (e) {}
     })();
