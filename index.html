@@ -249,6 +249,32 @@
     #tetris { max-height:70vh; }
     body.mode-tetris #tetris { display:block; }
     body.mode-tetris #game, body.mode-tetris #overlay { display:none !important; }
+  
+    /* ===== Выезжающие окошки (как в Minecraft) и кнопки ===== */
+    .toast, .mtoast { position:fixed; right:14px; z-index:30; display:flex; align-items:center; gap:10px; min-width:230px; max-width:min(320px,calc(100vw - 28px)); padding:10px 12px; background:var(--panel); color:var(--text); border:1px solid var(--text); border-radius:4px; font:11px 'DM Mono',monospace; transform:translateX(130%); opacity:1; transition:transform .35s cubic-bezier(.2,.9,.3,1); pointer-events:none; }
+    .toast { top:14px; bottom:auto; left:auto; }
+    body.media-open .toast { top:104px; }
+    .toast.show, .mtoast.show { transform:none; }
+    .mtoast.show { pointer-events:auto; }
+    .mtoast { top:14px; }
+    .toast::before, .mt-ico { content:'✦'; display:grid; place-items:center; width:34px; height:34px; flex:none; border:1px solid var(--line); background:var(--panel-2); border-radius:3px; font-size:15px; }
+    .mt-body { min-width:0; flex:1; }
+    .mt-title { font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .mt-sub { color:var(--muted); font-size:9px; margin:2px 0 6px; }
+    .mt-ctl { display:flex; gap:4px; }
+    .mt-ctl button { flex:1; padding:5px 0; border:1px solid var(--line); background:var(--panel-2); color:var(--text); border-radius:4px; font-size:12px; }
+    .mfab { position:fixed; right:14px; bottom:22px; z-index:25; width:40px; height:40px; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--text); font-size:16px; }
+    @media (max-width:760px) { .mfab { bottom:calc(88px + env(safe-area-inset-bottom)); } }
+    .dpad.st-ps5 svg, .dpad.st-joy svg { transform:none !important; }
+  
+    /* окошко музыки не мешает игре; тетрис прокручивается */
+    body.playing .mtoast { opacity:.55; pointer-events:none !important; padding:6px 9px; min-width:0; max-width:210px; }
+    body.playing .mt-ctl, body.playing .mt-sub { display:none; }
+    body.playing .mt-ico { width:24px; height:24px; font-size:12px; }
+    body.media-open.playing .toast { top:64px; }
+    body.playing .mfab { opacity:.4; }
+    #tetris { width:auto; height:min(68vh,720px); max-width:100%; max-height:none; touch-action:pan-y; }
+    body.mode-tetris .game-card { touch-action:pan-y; }
   </style>
 </head>
 <body>
@@ -295,8 +321,9 @@
   </main>
   <div class="modal-backdrop hidden-ui" id="profileModal"><div class="modal"><div class="eyebrow">PLAYER HUB · SERVER</div><h2>Кто сегодня играет?</h2><p>Выберите игрока из общей локальной базы или создайте нового. Прогресс и инвентарь сохраняются в папке игрока на сервере.</p><div class="player-list" id="playerList"></div><div class="modal-row"><input class="input" id="profileInput" maxlength="14" placeholder="Новое имя"><button class="primary-btn" id="createBtn">Создать</button></div></div></div>
   <div class="modal-backdrop hidden-ui" id="lobbyModal"><div class="modal"><div class="eyebrow">ARENA HUB · ONLINE LOBBY</div><h2 id="lobbyTitle">Создать арену</h2><p id="lobbyDescription">Пригласите друзей кодом. Матч начнётся только после готовности всех участников.</p><div id="lobbySetup"><div class="modal-row"><button class="primary-btn" id="createLobbyBtn">Создать арену</button><input class="input" id="lobbyCodeInput" maxlength="6" placeholder="КОД" style="text-transform:uppercase"><button class="ghost-btn" id="joinLobbyBtn">Войти</button></div><div class="server-row hidden-ui" id="serverRow"><input class="input" id="serverUrlInput" placeholder="IP ПК с server.py, напр. 192.168.1.50:8000" autocomplete="off"><button class="ghost-btn" id="saveServerBtn" title="Сохранить адрес сервера">✓</button></div><p class="server-hint hidden-ui" id="serverHint">Телефон и ПК должны быть в одной сети Wi-Fi. Узнать IP на ПК: ipconfig → IPv4. На ПК поле не нужно.</p></div><div id="lobbyRoom" class="hidden-ui"><div class="eyebrow" style="text-align:center">КОД ПРИГЛАШЕНИЯ</div><div class="lobby-code" id="lobbyCode">------</div><div class="lobby-note" id="lobbyStatus">Подключаем игроков...</div><div class="lobby-players" id="lobbyPlayers"></div><div class="lobby-emotes"><button class="quick-emote" data-lobby-emote="😀">😀</button><button class="quick-emote" data-lobby-emote="😂">😂</button><button class="quick-emote" data-lobby-emote="❤️">❤️</button><button class="quick-emote" data-lobby-emote="🔥">🔥</button><button class="quick-emote" data-lobby-emote="👏">👏</button><button class="quick-emote" data-lobby-emote="😮">😮</button></div><div class="lobby-actions"><button class="primary-btn" id="readyBtn">Готово</button><button class="primary-btn hidden-ui" id="startLobbyBtn">Начать матч</button><button class="ghost-btn" id="leaveLobbyBtn">Выйти из арены</button></div></div><button class="ghost-btn" id="closeLobbyBtn" style="margin-top:10px">Закрыть</button></div></div>
-  <div class="modal-backdrop hidden-ui" id="customModal"><div class="modal"><div class="eyebrow">PROFILE STUDIO</div><h2>Кастомизация</h2><p>Эмодзи, цвет аватара и фото/GIF — бесплатно. Свой градиент змейки стоит 200 ◈ и сохраняется в профиле.</p><div class="custom-section"><div class="custom-label"><span>Эмодзи аватара</span><span class="owned-tag">FREE</span></div><div class="emoji-grid" id="emojiGrid"></div></div><div class="custom-section"><div class="custom-label"><span>Цвет аватара</span><span class="owned-tag">FREE</span></div><div class="swatch-grid" id="avatarSwatches"></div></div><div class="custom-section"><div class="custom-label"><span>Свой градиент змейки</span><span class="price-tag" id="customColorPrice">200 ◈</span></div><div class="color-row" id="customColorRow"></div></div><div class="custom-section"><div class="custom-label"><span>Фото / GIF аватара</span><span class="owned-tag" id="avatarImgPrice">БЕСПЛАТНО</span></div><div class="color-row" id="avatarImgRow"></div><input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/gif,image/webp" class="hidden-ui"></div><button class="ghost-btn" id="closeCustomBtn" style="margin-top:6px">Закрыть</button></div></div>
+  <div class="modal-backdrop hidden-ui" id="customModal"><div class="modal"><div class="eyebrow">PROFILE STUDIO</div><h2>Кастомизация</h2><p>Эмодзи, цвет аватара и фото/GIF — бесплатно. Свой градиент змейки стоит 200 ◈ и сохраняется в профиле.</p><div class="custom-section"><div class="custom-label"><span>Эмодзи аватара</span><span class="owned-tag">FREE</span></div><div class="emoji-grid" id="emojiGrid"></div></div><div class="custom-section"><div class="custom-label"><span>Цвет аватара</span><span class="owned-tag">FREE</span></div><div class="swatch-grid" id="avatarSwatches"></div></div><div class="custom-section"><div class="custom-label"><span>Свой градиент змейки</span><span class="price-tag" id="customColorPrice">200 ◈</span></div><div class="color-row" id="customColorRow"></div></div><div class="custom-section"><div class="custom-label"><span>Фото / GIF аватара</span><span class="owned-tag" id="avatarImgPrice">БЕСПЛАТНО</span></div><div class="color-row" id="avatarImgRow"></div><input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/gif,image/webp" class="hidden-ui"></div><div class="custom-section"><div class="custom-label"><span>Кнопки управления</span><span class="owned-tag">FREE</span></div><div class="theme-picker" id="dpadStylePicker"><button data-dpad="circle">Классика</button><button data-dpad="ps5">PS5</button><button data-dpad="joy">Джойстик</button></div></div><button class="ghost-btn" id="closeCustomBtn" style="margin-top:6px">Закрыть</button></div></div>
   <div class="modal-backdrop hidden-ui ad-modal" id="adModal"><div class="modal"><div class="eyebrow" id="adEyebrow">REWARD VIDEO</div><h2 id="adTitle">Увеличить награды?</h2><p id="adText">Посмотри видео до конца, чтобы получить бонус к валюте.</p><video id="adVideo" controls preload="auto" playsinline></video><button class="primary-btn" id="recoverConfirm" disabled>Досмотреть видео</button><button class="ghost-btn" id="adClose" style="margin-left:7px">Закрыть</button><div class="ad-limit-note" id="adLimitNote"></div></div></div>
+  <button class="mfab" id="mediaFab" hidden aria-label="Музыка">♪</button><div class="mtoast" id="mediaToast"><div class="mt-ico">♪</div><div class="mt-body"><div class="mt-title" id="mtTitle">—</div><div class="mt-sub" id="mtSub"></div><div class="mt-ctl"><button id="mtPrev" title="Предыдущий">⏮</button><button id="mtPlay" title="Играть / пауза">▶</button><button id="mtNext" title="Следующий">⏭</button><button id="mtLoop" title="Повтор"></button></div></div></div>
   <div class="toast" id="toast"></div>
   <script>
     setTimeout(() => { const sp = document.getElementById('splash'); if (sp) { sp.classList.add('hide'); setTimeout(() => sp.remove(), 650); } }, 5000);
@@ -525,6 +552,7 @@
       function retime() { clearInterval(timer); timer = setInterval(() => move(0, 1), Math.max(90, 650 - lines * 20)); }
       function start() { grid = Array.from({ length: H }, () => Array(W).fill(0)); score = 0; lines = 0; over = false; paused = false; on = true; spawn(); retime(); draw(); }
       function draw() {
+        document.body.classList.toggle('t-run', on && !paused);
         cx.clearRect(0, 0, cv.width, cv.height); const ink = css('--text') || '#161616';
         const cell = (x, y, a) => { cx.globalAlpha = a; cx.fillStyle = ink; cx.fillRect(x*S+1, y*S+1, S-2, S-2); cx.globalAlpha = 1; };
         if (grid) grid.forEach((r, y) => r.forEach((v, x) => v && cell(x, y, .85)));
@@ -538,7 +566,7 @@
       document.getElementById('modeSnake').onclick = () => setMode(false);
       document.getElementById('modeTetris').onclick = () => setMode(true);
       const toggle = () => { if (!on) { start(); return; } paused = !paused; if (paused) clearInterval(timer); else retime(); draw(); };
-      cv.addEventListener('pointerdown', () => { if (!on) start(); });
+      ['pointerdown', 'pointermove'].forEach(t => document.getElementById('gameArea').addEventListener(t, e => { if (!active() || e.target.closest('button')) return; e.stopPropagation(); if (t === 'pointerdown' && e.target === cv && !on) start(); }, true));
       document.addEventListener('keydown', e => {
         if (!active()) return; const k = e.code;
         if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','Space'].includes(k)) return;
@@ -549,11 +577,98 @@
       }, true);
       const dp = document.querySelector('.dpad');
       ['click', 'touchstart', 'mousedown', 'pointerdown'].forEach(type => dp.addEventListener(type, e => {
-        if (!active()) return; e.stopPropagation(); e.preventDefault(); if (type !== 'pointerdown') return;
+        if (!active()) return; e.stopPropagation(); if (type !== 'touchstart') e.preventDefault(); if (type !== 'pointerdown') return;
         const b = e.target.closest('button'); if (!b) return;
         if (b.id === 'dpadPause') toggle(); else { const d = b.dataset.dir; if (d === '-1,0') move(-1, 0); else if (d === '1,0') move(1, 0); else if (d === '0,-1') turn(); else move(0, 1); }
       }, true));
       document.getElementById('stopBtn').addEventListener('click', e => { if (!active()) return; e.stopImmediatePropagation(); on = false; over = false; clearInterval(timer); grid = null; draw(); }, true);
+    })();
+
+    /* ===== Стиль кнопок, плейлист и медиа-окошко ===== */
+    (function () {
+      const $ = id => document.getElementById(id);
+      // --- стиль кнопок управления ---
+      const rot = { left: 0, up: 90, right: 180, down: 270 };
+      const ps = {
+        up: ['#4fd1a5', '<path d="M50 28 L69 63 L31 63 Z" stroke="#4fd1a5" stroke-width="7"/>'],
+        right: ['#ff6b7a', '<circle cx="50" cy="50" r="18" stroke="#ff6b7a" stroke-width="7"/>'],
+        down: ['#6ea8ff', '<path d="M34 34 L66 66 M66 34 L34 66" stroke="#6ea8ff" stroke-width="7"/>'],
+        left: ['#ff9ad5', '<rect x="34" y="34" width="32" height="32" rx="3" stroke="#ff9ad5" stroke-width="7"/>']
+      };
+      const dpad = document.querySelector('.dpad');
+      const icon = (style, dir) => {
+        if (style === 'ps5') return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" stroke="${ps[dir][0]}" stroke-width="5" opacity=".45"/>${ps[dir][1]}</svg>`;
+        if (style === 'joy') return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="44" fill="#262626" stroke="none"/><circle cx="50" cy="47" r="36" fill="#e5383b" stroke="none"/><ellipse cx="40" cy="34" rx="14" ry="8" fill="#fff" opacity=".3" stroke="none"/><path d="M57 32 L39 50 L57 68" stroke="#fff" stroke-width="9" transform="rotate(${rot[dir]} 50 50)"/></svg>`;
+        return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/><path d="M57 32 L39 50 L57 68"/></svg>';
+      };
+      const names = { '0,-1': 'up', '0,1': 'down', '-1,0': 'left', '1,0': 'right' };
+      function applyDpad(style) {
+        dpad.classList.remove('st-ps5', 'st-joy'); if (style !== 'circle') dpad.classList.add('st-' + style);
+        dpad.querySelectorAll('[data-dir]').forEach(b => { b.innerHTML = icon(style, names[b.dataset.dir]); });
+        document.querySelectorAll('[data-dpad]').forEach(b => b.classList.toggle('active', b.dataset.dpad === style));
+        try { localStorage.setItem('neonSnakeDpadStyle', style); } catch (e) {}
+      }
+      document.querySelectorAll('[data-dpad]').forEach(b => b.addEventListener('click', () => applyDpad(b.dataset.dpad)));
+      applyDpad(localStorage.getItem('neonSnakeDpadStyle') || 'circle');
+
+      // --- плейлист ---
+      const audio = $('musicAudio'), box = $('mediaToast');
+      let tracks = [], idx = Number(localStorage.getItem('neonTrackIdx') || 0), url = '', hideT, swapping = false;
+      let mode = localStorage.getItem('neonLoopMode') || 'list';
+      const modeText = { list: '↻ весь список', one: '↻ 1 трек', off: '→ без повтора' };
+      const openDb = () => new Promise((res, rej) => { const r = indexedDB.open('neonPlaylist', 1); r.onupgradeneeded = () => r.result.createObjectStore('tracks', { keyPath: 'id', autoIncrement: true }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+      const tx = async (m, fn) => { const d = await openDb(); return new Promise((res, rej) => { const t = d.transaction('tracks', m); const q = fn(t.objectStore('tracks')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
+      function refresh() {
+        const t = tracks[idx];
+        $('musicName').textContent = t ? `${idx + 1}/${tracks.length} · ${t.name}` : 'НЕ ВЫБРАНА';
+        $('musicToggle').disabled = $('musicClear').disabled = !tracks.length;
+        $('mediaFab').hidden = !tracks.length;
+        $('mtLoop').textContent = modeText[mode];
+        $('mtPlay').textContent = audio.paused ? '▶' : 'Ⅱ';
+      }
+      function setTitle() { const t = tracks[idx]; $('mtTitle').textContent = t ? t.name : '—'; $('mtSub').textContent = `Трек ${tracks.length ? idx + 1 : 0} из ${tracks.length}`; }
+      function showMedia() { if (swapping) return; box.classList.add('show'); document.body.classList.add('media-open'); clearTimeout(hideT); if (audio.paused) hideT = setTimeout(hideMedia, 5000); }
+      function hideMedia() { box.classList.remove('show'); document.body.classList.remove('media-open'); }
+      function select(i, play) {
+        if (!tracks.length) return refresh();
+        idx = (i + tracks.length) % tracks.length;
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(tracks[idx].blob); audio.src = url; audio.loop = mode === 'one';
+        localStorage.setItem('neonTrackIdx', idx); refresh();
+        if (!play) { setTitle(); return; }
+        audio.play().catch(() => {});
+        if (box.classList.contains('show')) { swapping = true; clearTimeout(hideT); box.classList.remove('show'); setTimeout(() => { swapping = false; setTitle(); showMedia(); }, 400); }
+        else { setTitle(); showMedia(); }
+      }
+      const reload = async () => { tracks = (await tx('readonly', st => st.getAll())) || []; };
+      async function add(files) {
+        const ok = files.filter(f => f.type.startsWith('audio/') && f.size <= 20_000_000);
+        if (!ok.length) return toast('Выбери аудиофайлы до 20 МБ');
+        const before = tracks.length;
+        for (const f of ok) await tx('readwrite', st => st.add({ name: f.name.replace(/\.[^.]+$/, ''), blob: f }));
+        await reload(); select(before, before > 0); toast(`Добавлено треков: ${ok.length}`);
+      }
+      const playPause = () => { if (!tracks.length) return; if (audio.paused) audio.play().catch(() => toast('Нажми ещё раз')); else audio.pause(); };
+      const oldClear = window.clearSavedMusic;
+      async function clearAll() { try { if (oldClear) await oldClear(); } catch (e) {} await tx('readwrite', st => st.clear()); tracks = []; idx = 0; audio.pause(); audio.removeAttribute('src'); hideMedia(); refresh(); setTitle(); }
+      const ready = reload().then(() => { if (idx >= tracks.length) idx = 0; if (tracks.length) select(idx, false); else refresh(); });
+      window.setMusicTrack = async t => { await ready; if (t && !tracks.length) await add([new File([t.blob], t.name, { type: t.blob.type || 'audio/mpeg' })]); };
+      window.saveMusicFile = f => add([f]);
+      window.toggleMusic = playPause;
+      window.clearSavedMusic = clearAll;
+      $('musicFile').multiple = true;
+      $('musicFile').addEventListener('change', e => { e.stopImmediatePropagation(); const fs = [...e.target.files]; e.target.value = ''; add(fs); }, true);
+      $('musicDrop').addEventListener('drop', e => { e.preventDefault(); e.stopImmediatePropagation(); $('musicDrop').classList.remove('dragging'); add([...e.dataTransfer.files]); }, true);
+      audio.addEventListener('ended', () => { if (mode === 'list' || idx < tracks.length - 1) select(idx + 1, true); else refresh(); });
+      audio.addEventListener('play', () => { refresh(); showMedia(); });
+      audio.addEventListener('pause', () => { refresh(); if (!audio.ended) { clearTimeout(hideT); hideT = setTimeout(hideMedia, 5000); } });
+      setInterval(() => { const sn = typeof gameState !== 'undefined' && gameState.running && !gameState.paused; document.body.classList.toggle('playing', Boolean(sn) || document.body.classList.contains('t-run')); }, 300);
+      $('mtPrev').onclick = () => select(idx - 1, true);
+      $('mtNext').onclick = () => select(idx + 1, true);
+      $('mtPlay').onclick = () => { playPause(); showMedia(); };
+      $('mtLoop').onclick = () => { mode = mode === 'list' ? 'one' : mode === 'one' ? 'off' : 'list'; audio.loop = mode === 'one'; localStorage.setItem('neonLoopMode', mode); refresh(); showMedia(); };
+      $('mediaFab').onclick = () => box.classList.contains('show') ? hideMedia() : showMedia();
+      box.addEventListener('click', () => showMedia());
     })();
   </script>
 </body>
