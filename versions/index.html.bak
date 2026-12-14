@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEON//SNAKE</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+    :root {
+      --bg: #0c0e13;
+      --panel: #131720;
+      --panel-2: #191e2a;
+      --line: #2b3443;
+      --text: #f0f3f7;
+      --muted: #8c98a8;
+      --lime: #c4f45b;
+      --cyan: #58ddda;
+      --orange: #ffae63;
+      --red: #ff6f7e;
+      --shadow: rgba(0,0,0,.28);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; min-height: 100vh; color: var(--text); background: var(--bg); font-family: 'Space Grotesk', sans-serif; overflow-x: hidden; }
+    body::before { content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .26; background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size: 32px 32px; mask-image: linear-gradient(to bottom, black, transparent 78%); }
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+    button:focus, button:active, select:focus, input:focus { outline: none; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    .shell { max-width: 1440px; margin: auto; padding: 22px 28px 34px; position: relative; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 28px; }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark { width: 38px; height: 38px; border: 2px solid var(--lime); position: relative; transform: rotate(45deg); display: grid; place-items: center; box-shadow: 0 0 22px rgba(196,244,91,.16); }
+    .brand-mark::after { content: ''; width: 13px; height: 13px; background: var(--lime); border-radius: 50%; }
+    .brand-name { font-size: 17px; letter-spacing: .14em; font-weight: 700; line-height: 1; }
+    .brand-sub { margin-top: 5px; color: var(--muted); font-size: 10px; letter-spacing: .12em; font-family: 'DM Mono', monospace; }
+    .profile-switcher { display: flex; align-items: center; gap: 10px; }
+    .select-wrap { position: relative; }
+    select, .input { appearance: none; background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 11px 36px 11px 13px; outline: none; }
+    select:focus, .input:focus { border-color: var(--lime); }
+    .select-wrap::after { content: '⌄'; position: absolute; right: 13px; top: 8px; color: var(--muted); pointer-events: none; }
+    .icon-btn, .ghost-btn, .primary-btn { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; transition: .2s ease; }
+    .icon-btn { width: 40px; height: 40px; font-size: 20px; }
+    .icon-btn:hover, .ghost-btn:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-1px); }
+    .primary-btn { background: var(--lime); color: #101309; border-color: var(--lime); padding: 12px 19px; font-weight: 700; }
+    .primary-btn:hover { background: #dcff84; transform: translateY(-1px); box-shadow: 0 5px 20px rgba(196,244,91,.16); }
+    .ghost-btn { padding: 10px 14px; }
+    .dashboard { display: grid; grid-template-columns: 270px minmax(420px, 1fr) 300px; gap: 18px; align-items: start; }
+    .mobile-tabs { display: none; }
+    .panel { background: rgba(19,23,32,.91); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 38px var(--shadow); }
+    .side-panel { padding: 18px; }
+    .eyebrow { color: var(--muted); font: 500 10px 'DM Mono', monospace; letter-spacing: .15em; text-transform: uppercase; }
+    .player-card { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 18px; }
+    .player-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .avatar { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; color: #101309; background: var(--lime); font-weight: 700; }
+    .player-name { margin: 0; font-size: 18px; }
+    .player-level { color: var(--orange); font: 11px 'DM Mono', monospace; margin-top: 3px; }
+    .xp-row { display: flex; justify-content: space-between; color: var(--muted); font: 11px 'DM Mono', monospace; margin-bottom: 7px; }
+    .balance-pulse { animation: balancePulse .55s ease; color: var(--lime) !important; }
+    @keyframes balancePulse { 50% { transform: scale(1.12); text-shadow: 0 0 14px var(--lime); } }
+    .wallet-detail { color: var(--muted); font: 9px 'DM Mono', monospace; margin: 7px 0 8px; line-height: 1.5; }
+    .wallet-detail b { color: var(--lime); font-weight: 500; }
+    .wallet-ad { width: 100%; border: 1px solid rgba(255,174,99,.45); color: var(--orange); background: rgba(255,174,99,.06); border-radius: 6px; padding: 7px; font-size: 10px; }
+    .gain-pop { position: fixed; z-index: 25; color: var(--lime); font: 600 14px 'DM Mono', monospace; pointer-events: none; animation: gainPop 1.2s ease forwards; }
+    @keyframes gainPop { 0% { opacity: 0; transform: translateY(8px) scale(.8); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px) scale(1.08); } }
+    .xp-track, .progress-track { height: 7px; border-radius: 20px; background: #272e3a; overflow: hidden; }
+    .xp-fill { height: 100%; background: linear-gradient(90deg, var(--lime), var(--cyan)); border-radius: inherit; transition: width .45s ease; }
+    .side-title { font-size: 13px; margin: 0 0 12px; }
+    .mission { padding: 12px 0; border-top: 1px solid rgba(43,52,67,.72); }
+    .mission:first-of-type { border-top: 0; }
+    .mission-line { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
+    .mission-line span:last-child { color: var(--lime); font: 10px 'DM Mono', monospace; }
+    .mission small { color: var(--muted); display: block; font-size: 10px; margin: 6px 0 7px; }
+    .mini-progress { height: 4px; border-radius: 10px; background: #272e3a; overflow: hidden; }
+    .mini-progress i { display: block; height: 100%; background: var(--cyan); }
+    .board-wrap { min-width: 0; }
+    .board-head { display: flex; justify-content: space-between; align-items: end; gap: 14px; margin: 2px 0 12px; }
+    .board-title { margin: 0; font-size: 24px; letter-spacing: -.02em; }
+    .board-copy { color: var(--muted); font-size: 12px; margin-top: 5px; }
+    .live-chip { color: var(--cyan); border: 1px solid rgba(88,221,218,.4); padding: 7px 10px; border-radius: 99px; font: 10px 'DM Mono', monospace; white-space: nowrap; }
+    .game-card { padding: 12px; position: relative; overflow: hidden; touch-action: none; }
+    #game { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 7px; background: #11151d; touch-action: none; }
+    .canvas-overlay { position: absolute; inset: 12px; display: grid; place-items: center; pointer-events: none; border-radius: 7px; background: linear-gradient(180deg, rgba(10,13,18,.08), rgba(10,13,18,.5)); }
+    .overlay-inner { text-align: center; opacity: 1; transition: .25s ease; }
+    .overlay-inner.hidden { opacity: 0; pointer-events: none !important; }
+    .overlay-kicker { color: var(--lime); font: 10px 'DM Mono', monospace; letter-spacing: .16em; }
+    .overlay-title { margin: 9px 0 5px; font-size: clamp(24px, 5vw, 42px); letter-spacing: -.04em; }
+    .overlay-text { margin: 0; color: var(--muted); font-size: 12px; }
+    .stats-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-top: 12px; }
+    .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 11px 12px; }
+    .stat-value { font: 500 18px 'DM Mono', monospace; color: var(--text); margin-top: 5px; }
+    .stat-label { color: var(--muted); font-size: 10px; }
+    .right-panel { padding: 18px; }
+    .right-section { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+    .right-section:last-child { border: 0; padding-bottom: 0; margin-bottom: 0; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .section-head h2 { margin: 0; font-size: 14px; }
+    .section-head span { color: var(--muted); font: 10px 'DM Mono', monospace; }
+    .skin-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+    .skin { min-height: 65px; border: 1px solid var(--line); border-radius: 8px; background: #171c26; padding: 8px; text-align: left; position: relative; }
+    .skin.active { border-color: var(--lime); box-shadow: inset 0 0 0 1px rgba(196,244,91,.2); }
+    .skin:disabled { opacity: .43; cursor: not-allowed; }
+    .skin-orb { display: block; width: 20px; height: 20px; border-radius: 50%; margin-bottom: 7px; box-shadow: 0 0 11px currentColor; }
+    .skin-name { font-size: 10px; }
+    .skin-price { position: absolute; top: 8px; right: 7px; color: var(--orange); font: 9px 'DM Mono', monospace; }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .mode-btn { text-align: left; padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: #171c26; }
+    .mode-btn.active { border-color: var(--cyan); background: rgba(88,221,218,.08); }
+    .mode-icon { font-size: 18px; display: block; margin-bottom: 4px; }
+    .mode-name { font-size: 11px; }
+    .mode-desc { display: block; color: var(--muted); font-size: 9px; margin-top: 3px; }
+    .mission.missed { opacity: .48; position: relative; }
+    .mission.missed::after { content: ''; display: block; height: 2px; background: var(--red); margin-top: 8px; }
+    .mission.missed .mission-line span:last-child { color: var(--red); }
+    .mission-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
+    .recover-btn { border: 1px solid rgba(255,111,126,.5); color: var(--red); background: transparent; border-radius: 5px; padding: 5px 7px; font-size: 9px; }
+    .tomorrow-title { color: var(--cyan); font: 10px 'DM Mono', monospace; letter-spacing: .08em; margin: 18px 0 5px; }
+    .tomorrow-mission { color: var(--muted); font-size: 10px; padding: 5px 0; border-bottom: 1px solid rgba(43,52,67,.5); }
+    .ad-modal video { display: block; width: 100%; max-height: 280px; border-radius: 8px; background: #080a0e; margin: 12px 0; }
+    .leader { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid rgba(43,52,67,.72); }
+    .leader:first-of-type { border-top: 0; }
+    .leader-name { font-size: 11px; }
+    .leader-meta { color: var(--muted); font: 9px 'DM Mono', monospace; margin-top: 2px; }
+    .leader-score { font: 12px 'DM Mono', monospace; color: var(--lime); }
+    .controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 2px 0; color: var(--muted); font: 10px 'DM Mono', monospace; }
+    .keys { display: flex; gap: 4px; align-items: center; }
+    kbd { border: 1px solid var(--line); background: var(--panel); padding: 4px 6px; border-radius: 4px; color: var(--text); font-size: 10px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 10; background: rgba(6,8,11,.74); display: grid; place-items: center; padding: 20px; }
+    .modal { width: min(420px, 100%); padding: 24px; background: #161b25; border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 20px 70px rgba(0,0,0,.5); }
+    .modal h2 { margin: 7px 0 8px; font-size: 24px; }
+    .modal p { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 0 0 20px; }
+    .modal-row { display: flex; gap: 8px; }
+    .modal-row .input { flex: 1; width: 100%; }
+    .player-list { display: grid; gap: 7px; max-height: 170px; overflow: auto; margin-bottom: 15px; }
+    .player-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #171c26; }
+    .player-option:hover { border-color: var(--cyan); }
+    .player-option small { color: var(--muted); font: 10px 'DM Mono', monospace; }
+    .arena-btn { border: 1px solid rgba(88,221,218,.5); background: rgba(88,221,218,.07); color: var(--cyan); border-radius: 8px; padding: 10px 13px; font-size: 11px; }
+    .lobby-code { font: 600 28px 'DM Mono', monospace; letter-spacing: .18em; color: var(--lime); text-align: center; margin: 12px 0 18px; }
+    .lobby-players { display: grid; gap: 7px; margin: 12px 0 17px; }
+    .lobby-player { display: flex; justify-content: space-between; align-items: center; padding: 10px 11px; border: 1px solid var(--line); border-radius: 8px; background: #171c26; font-size: 12px; }
+    .lobby-player.ready { border-color: rgba(196,244,91,.65); }
+    .ready-state { color: var(--muted); font: 10px 'DM Mono', monospace; }
+    .lobby-player.ready .ready-state { color: var(--lime); }
+    .lobby-actions { display: grid; gap: 8px; }
+    .lobby-note { color: var(--muted); font: 10px 'DM Mono', monospace; text-align: center; min-height: 14px; }
+    .hidden-ui { display: none !important; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 20; padding: 12px 15px; border: 1px solid var(--lime); color: var(--lime); background: #141a17; border-radius: 8px; font: 11px 'DM Mono', monospace; transform: translateY(20px); opacity: 0; pointer-events: none; transition: .25s ease; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .modal { max-height: calc(100vh - 36px); overflow-y: auto; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 68px); grid-template-areas: '. up .' 'left pause right' '. down .'; gap: 5px; justify-content: center; margin-top: 13px; user-select: none; -webkit-user-select: none; }
+    .dpad-btn { width: 68px; height: 68px; border: 0; border-radius: 50%; background: transparent; padding: 0; color: var(--cyan); font-size: 18px; touch-action: manipulation; transition: .12s ease; }
+    .dpad-btn img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .dpad-btn:active { transform: scale(.9); }
+    .dpad-up { grid-area: up; }
+    .dpad-left { grid-area: left; }
+    .dpad-right { grid-area: right; }
+    .dpad-down { grid-area: down; }
+    .dpad-pause { grid-area: pause; width: 48px; height: 48px; place-self: center; border: 1px solid var(--line); background: var(--panel); font-size: 13px; color: var(--muted); }
+    .custom-btn { width: 100%; margin-top: 8px; border: 1px solid rgba(88,221,218,.45); color: var(--cyan); background: rgba(88,221,218,.06); border-radius: 6px; padding: 7px; font-size: 10px; }
+    .custom-btn:hover { border-color: var(--cyan); }
+    .custom-section { border-top: 1px solid rgba(43,52,67,.72); padding: 13px 0; }
+    .custom-label { font-size: 11px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .price-tag { color: var(--orange); font: 10px 'DM Mono', monospace; white-space: nowrap; }
+    .owned-tag { color: var(--lime); font: 10px 'DM Mono', monospace; white-space: nowrap; }
+    .emoji-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .emoji-btn { font-size: 19px; padding: 7px 0; border: 1px solid var(--line); border-radius: 8px; background: #171c26; }
+    .emoji-btn.active { border-color: var(--lime); box-shadow: inset 0 0 0 1px rgba(196,244,91,.25); }
+    .swatch-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+    .swatch { height: 26px; border-radius: 7px; border: 1px solid var(--line); padding: 0; }
+    .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.3); }
+    .color-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .color-row input[type='color'] { width: 54px; height: 38px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 3px; cursor: pointer; }
+    .avatar.has-img { background-size: cover !important; background-position: center !important; }
+    .avatar-preview { width: 56px; height: 56px; border-radius: 12px; background-size: cover; background-position: center; display: grid; place-items: center; font-size: 23px; font-weight: 700; color: #101309; border: 1px solid var(--line); flex: none; }
+    .server-row { display: flex; gap: 8px; margin-top: 10px; }
+    .server-row .input { flex: 1; font-size: 11px; padding: 10px 12px; }
+    .server-hint { color: var(--muted); font-size: 9px !important; margin: 7px 0 0 !important; }
+    .ad-limit-note { color: var(--muted); font: 10px 'DM Mono', monospace; margin-top: 9px; text-align: center; }
+    .wallet-ad:disabled { opacity: .45; cursor: not-allowed; }
+    body.theme-light { --bg:#f4f7fb; --panel:#fff; --panel-2:#edf2f8; --line:#d5deea; --text:#192333; --muted:#65748a; --lime:#5b9c15; --cyan:#087f9b; --orange:#b45b05; --red:#c52f48; --shadow:rgba(38,57,79,.12); background:var(--bg); }
+    body.theme-light::before { opacity:.45; background-image:linear-gradient(rgba(40,65,90,.045) 1px, transparent 1px),linear-gradient(90deg,rgba(40,65,90,.045) 1px,transparent 1px); }
+    .theme-light .panel,.theme-light .modal { background:rgba(255,255,255,.95); }
+    .theme-light .skin,.theme-light .mode-btn,.theme-light .player-option,.theme-light .lobby-player,.theme-light .stat,.theme-light .icon-btn,.theme-light .ghost-btn,.theme-light .dpad-btn.dpad-pause { background:#f7f9fc; }
+    .theme-light .modal-backdrop { background:rgba(34,48,66,.42); }
+    body.theme-prism { --bg:#100d20; --panel:#1b1630; --panel-2:#27203f; --line:#564879; --text:#faf6ff; --muted:#c0b3dd; --lime:#7cf7d4; --cyan:#8b9bff; --orange:#ffb6e2; --red:#ff7f9e; background:linear-gradient(125deg,#140f28,#102b38,#301744,#102b38); background-size:300% 300%; animation:prismFlow 16s ease infinite; }
+    body.theme-prism::before { opacity:.15; background-image:linear-gradient(125deg,rgba(124,247,212,.18),rgba(139,155,255,.12),rgba(255,182,226,.2)); background-size:300% 300%; animation:prismFlow 16s ease infinite; }
+    .theme-prism .panel,.theme-prism .modal { background:rgba(28,21,49,.82); backdrop-filter:blur(12px); }
+    @keyframes prismFlow { 0%,100% { background-position:0% 50%; } 50% { background-position:100% 50%; } }
+    .theme-picker,.music-player,.friend-tools,.chat-compose,.quick-emotes { display:flex; gap:7px; align-items:center; flex-wrap:wrap; }
+    .theme-picker button,.quick-emote { border:1px solid var(--line); background:var(--panel); border-radius:7px; padding:7px 9px; font-size:10px; }
+    .theme-picker button.active { border-color:var(--cyan); color:var(--cyan); }
+    .music-drop { border:1px dashed var(--line); border-radius:8px; padding:10px; color:var(--muted); font-size:10px; text-align:center; }
+    .music-drop.dragging { border-color:var(--cyan); color:var(--cyan); }
+    .music-player audio { display:none; }
+    .music-player .ghost-btn { padding:7px 9px; font-size:10px; }
+    .chat-panel { grid-column:2 / 3; padding:16px; }
+    .chat-messages { display:flex; flex-direction:column; gap:8px; height:230px; overflow:auto; padding:8px; margin:10px 0; border:1px solid var(--line); border-radius:8px; background:rgba(8,12,18,.16); }
+    .chat-message { max-width:85%; padding:8px 10px; background:var(--panel-2); border:1px solid var(--line); border-radius:10px; font-size:11px; overflow-wrap:anywhere; }
+    .chat-message.mine { align-self:flex-end; border-color:var(--cyan); }
+    .chat-message small { display:block; color:var(--muted); font-size:9px; margin-bottom:3px; }
+    .chat-message img { display:block; max-width:190px; max-height:160px; object-fit:contain; border-radius:6px; margin-top:5px; }
+    .chat-friends { display:flex; gap:6px; overflow:auto; padding:4px 0; }
+    .chat-friend { flex:none; border:1px solid var(--line); background:var(--panel); border-radius:7px; padding:7px 9px; font-size:10px; }
+    .chat-friend.active { border-color:var(--cyan); color:var(--cyan); }
+    .chat-compose .input { min-width:0; flex:1; padding:9px; }
+    .chat-compose button { padding:8px; }
+    .chat-empty { color:var(--muted); font-size:10px; text-align:center; margin:auto; }
+    .game-stop-btn { position:absolute; z-index:3; top:19px; left:19px; border:1px solid rgba(255,111,126,.65); background:rgba(20,15,20,.85); color:#ff8995; border-radius:7px; padding:7px 10px; font:10px 'DM Mono',monospace; }
+    .game-emotes { position:absolute; top:18px; right:18px; z-index:3; display:flex; gap:3px; }
+    .game-emotes button { border:1px solid var(--line); border-radius:50%; width:34px; height:34px; background:rgba(15,18,24,.82); }
+    .lobby-emotes { display:flex; justify-content:center; gap:6px; margin:10px 0; }
+    @media (max-width: 1120px) { .dashboard { grid-template-columns: 220px minmax(400px, 1fr); } .right-panel { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; } .chat-panel { grid-column:1 / -1; } .right-section { border-bottom: 0; border-right: 1px solid var(--line); padding-right: 18px; margin: 0; } .right-section:last-child { border-right: 0; } }
+    @media (max-width: 760px) { body { min-width: 0; } .shell { width: 100%; max-width: 100%; min-height: 100vh; padding: 13px 10px calc(84px + env(safe-area-inset-bottom)); } .topbar { align-items: flex-start; margin-bottom: 17px; } .brand-mark { width: 30px; height: 30px; } .brand-mark::after { width: 10px; height: 10px; } .brand-name { font-size: 13px; } .brand-sub { font-size: 8px; } .profile-switcher { flex-wrap: wrap; justify-content: flex-end; gap: 6px; } select { max-width: 126px; padding: 9px 29px 9px 9px; font-size: 11px; } .icon-btn { width: 34px; height: 34px; } .dashboard { display: block; } .left-panel, .right-panel { display: none; } .board-wrap { width: 100%; } .board-head { align-items: center; margin-bottom: 9px; } .board-title { font-size: 20px; } .board-copy { font-size: 10px; line-height: 1.35; max-width: 230px; } .live-chip { padding: 6px 8px; font-size: 9px; } .game-card { width: 100%; padding: 7px; } #game { width: min(100%, calc((100vh - 245px) * .9)); max-width: 100%; margin: 0 auto; aspect-ratio: 1; } .canvas-overlay { inset: 7px; } .overlay-title { font-size: 28px; } .overlay-text { max-width: 220px; line-height: 1.4; } .game-stop-btn { top:12px; left:12px; padding:5px 7px; font-size:9px; } .game-emotes { top:11px; right:11px; } .game-emotes button { width:29px; height:29px; padding:0; font-size:13px; } .dpad { grid-template-columns: repeat(3, 58px); gap: 4px; margin-top: 10px; } .dpad-btn { width: 58px; height: 58px; } .dpad-pause { width: 44px; height: 44px; } .controls { display: block; padding: 9px 2px 0; line-height: 1.6; } .keys { display: none; } .stats-strip { grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 9px; } .stat { padding: 8px 5px; min-width: 0; } .stat-label { font-size: 7px; line-height: 1.2; } .stat-value { font-size: 13px; margin-top: 4px; } .mobile-tabs { position: fixed; z-index: 8; display: grid; grid-template-columns: repeat(4, 1fr); left: 0; right: 0; bottom: 0; padding: 7px 9px calc(7px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(13,16,23,.96); backdrop-filter: blur(14px); } .theme-light .mobile-tabs { background:rgba(255,255,255,.96); } .mobile-tab { border: 0; border-radius: 8px; background: transparent; padding: 7px 4px; color: var(--muted); font-size: 10px; } .mobile-tab.active { color: var(--lime); background: rgba(196,244,91,.1); } .mobile-tab-icon { display: block; font-size: 16px; margin-bottom: 2px; } .mobile-view { display: none !important; } .mobile-view.active { display: block !important; animation: viewIn .32s cubic-bezier(.22,.9,.32,1); } .mobile-view.panel { margin: 13px 0 0; } .mobile-view.left-panel, .mobile-view.right-panel { padding: 15px; } }
+    @keyframes viewIn { from { opacity: 0; transform: translateY(10px) scale(.985); filter: blur(2px); } to { opacity: 1; transform: none; filter: blur(0); } }
+    .mobile-tab-icon { transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+    .mobile-tab.active .mobile-tab-icon { transform: translateY(-2px) scale(1.12); }
+    #splash { position: fixed; inset: 0; z-index: 999; display: grid; place-items: center; background: var(--bg); transition: opacity .6s ease, visibility .6s ease; }
+    #splash::before { content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .26; background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size: 32px 32px; }
+    #splash.hide { opacity: 0; visibility: hidden; }
+    .splash-mark { width: 74px; height: 74px; border: 3px solid var(--lime); position: relative; transform: rotate(45deg); display: grid; place-items: center; box-shadow: 0 0 40px rgba(196,244,91,.28); animation: splashSpin 1.8s ease-in-out infinite; }
+    .splash-mark::after { content: ''; width: 24px; height: 24px; background: var(--lime); border-radius: 50%; animation: splashPulse 1.2s ease-in-out infinite; }
+    @keyframes splashSpin { 0%, 100% { transform: rotate(45deg) scale(1); } 50% { transform: rotate(225deg) scale(1.08); } }
+    @keyframes splashPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.7); opacity: .6; } }
+    .splash-title { margin-top: 22px; font-size: 20px; letter-spacing: .18em; font-weight: 700; opacity: 0; animation: splashFade .5s ease .3s forwards; }
+    .splash-sub { margin-top: 8px; color: var(--muted); font: 10px 'DM Mono', monospace; letter-spacing: .14em; opacity: 0; animation: splashFade .5s ease .55s forwards; }
+    .splash-bar { width: 160px; height: 3px; margin-top: 26px; border-radius: 3px; background: #272e3a; overflow: hidden; opacity: 0; animation: splashFade .5s ease .75s forwards; }
+    .splash-bar i { display: block; height: 100%; width: 30%; background: linear-gradient(90deg, var(--lime), var(--cyan)); border-radius: inherit; animation: splashLoad 1.6s ease-in-out infinite; }
+    @keyframes splashFade { to { opacity: 1; } }
+    @keyframes splashLoad { 0% { transform: translateX(-110%); } 100% { transform: translateX(360%); } }
+  </style>
+</head>
+<body>
+  <div id="splash"><div style="text-align:center"><div class="splash-mark"></div><div class="splash-title">NEON//SNAKE</div><div class="splash-sub">ЗАГРУЗКА СЕКТОРА...</div><div class="splash-bar"><i></i></div></div></div>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark"></div><div><div class="brand-name">NEON//SNAKE</div><div class="brand-sub">PERSONAL ARCADE SYSTEM · v1.0</div></div></div>
+      <div class="profile-switcher"><button class="arena-btn" id="arenaBtn">⌁ Арена</button><div class="select-wrap"><select id="profileSelect" aria-label="Профиль"></select></div><button class="icon-btn" id="newProfileBtn" title="Новый профиль">+</button></div>
+    </header>
+    <nav class="mobile-tabs" aria-label="Разделы игры">
+      <button class="mobile-tab active" data-mobile-tab="game"><span class="mobile-tab-icon">⌁</span>Игра</button>
+      <button class="mobile-tab" data-mobile-tab="profile"><span class="mobile-tab-icon">◉</span>Профиль</button>
+      <button class="mobile-tab" data-mobile-tab="inventory"><span class="mobile-tab-icon">◇</span>Скины</button>
+      <button class="mobile-tab" data-mobile-tab="chat"><span class="mobile-tab-icon">✉</span>Друзья</button>
+    </nav>
+    <section class="dashboard">
+      <aside class="panel side-panel left-panel mobile-view" data-mobile-view="profile">
+        <div class="player-card"><div class="player-head"><div><h1 class="player-name" id="playerName">Player</h1><div class="player-level" id="playerLevel">LEVEL 01 · ROOKIE</div></div><div class="avatar" id="avatar">P</div></div><div class="xp-row"><span id="xpLabel">0 / 100 XP</span><span id="coinLabel">◈ 0</span></div><div class="wallet-detail" id="walletDetail">Забег <b>+0</b> · задания <b>+0</b> · реклама <b>+0</b></div><button class="wallet-ad" id="walletAdBtn">▶ Удвоить награды за рекламу</button><button class="custom-btn" id="customizeBtn">✦ Кастомизация профиля</button><div class="custom-section"><div class="custom-label">Тема</div><div class="theme-picker"><button data-theme-choice="dark">Тёмная</button><button data-theme-choice="light">Светлая</button><button data-theme-choice="prism">Переливы</button></div></div><div class="custom-section"><div class="custom-label">Моя музыка</div><div class="music-drop" id="musicDrop">Перетащи сюда аудио или выбери файл</div><input type="file" id="musicFile" accept="audio/*" class="hidden-ui"><div class="music-player"><button class="ghost-btn" id="musicPick">Выбрать</button><button class="ghost-btn" id="musicToggle" disabled>▶ Включить</button><button class="ghost-btn" id="musicClear" disabled>Убрать</button><span id="musicName" class="eyebrow">НЕ ВЫБРАНА</span><audio id="musicAudio" loop></audio></div></div><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div></div>
+        <h2 class="side-title">Активные задания <span style="float:right;color:var(--cyan);font:10px 'DM Mono',monospace">3 / 100</span></h2>
+        <div id="missions"></div>
+      </aside>
+      <section class="board-wrap mobile-view active" data-mobile-view="game">
+        <div class="board-head"><div><div class="eyebrow">SECTOR 07 · SOLO RUN</div><h2 class="board-title">Охота за светом</h2><div class="board-copy">Собери энергию, разгонись и не врежься в собственный след.</div></div><div class="live-chip" id="statusChip">● READY</div></div>
+        <div class="panel game-card" id="gameArea"><canvas id="game" width="720" height="720"></canvas><button class="game-stop-btn" id="stopBtn" aria-label="Остановить забег">■ Стоп</button><div class="game-emotes hidden-ui" id="gameEmotes"><button data-lobby-emote="😀" aria-label="Улыбка">😀</button><button data-lobby-emote="😂" aria-label="Смех">😂</button><button data-lobby-emote="❤️" aria-label="Сердце">❤️</button><button data-lobby-emote="🔥" aria-label="Огонь">🔥</button></div><div class="canvas-overlay"><div class="overlay-inner" id="overlay"><div class="overlay-kicker" id="overlayKicker">RUN INITIALIZED</div><h3 class="overlay-title" id="overlayTitle">Готовы?</h3><p class="overlay-text" id="overlayText">Нажми пробел или кнопку ниже, чтобы войти в сектор.</p><button class="primary-btn" id="startBtn" style="margin-top:17px; pointer-events:auto">Начать забег</button></div></div></div>
+        <div class="dpad"><button class="dpad-btn dpad-up" data-dir="0,-1" aria-label="Вверх"><img src="controls/up.png" alt=""></button><button class="dpad-btn dpad-left" data-dir="-1,0" aria-label="Влево"><img src="controls/left.png" alt=""></button><button class="dpad-btn dpad-pause" id="dpadPause" aria-label="Пауза">⏯</button><button class="dpad-btn dpad-right" data-dir="1,0" aria-label="Вправо"><img src="controls/right.png" alt=""></button><button class="dpad-btn dpad-down" data-dir="0,1" aria-label="Вниз"><img src="controls/down.png" alt=""></button></div>
+        <div class="controls"><span>Управление: <b style="color:var(--text)">WASD / стрелки</b>, кнопки под полем, или веди мышкой / пальцем — змейка следует за указателем</span><div class="keys"><kbd>SPACE</kbd><span>пауза</span></div></div>
+        <div class="stats-strip"><div class="stat"><div class="stat-label">ТЕКУЩИЙ СЧЁТ</div><div class="stat-value" id="scoreValue">0000</div></div><div class="stat"><div class="stat-label">ДЛИНА</div><div class="stat-value" id="lengthValue">03</div></div><div class="stat"><div class="stat-label">ЛУЧШИЙ ЗАБЕГ</div><div class="stat-value" id="bestValue">0000</div></div><div class="stat"><div class="stat-label">МУЛЬТИПЛИКАТОР</div><div class="stat-value" id="multiplierValue">x1.0</div></div></div>
+      </section>
+      <aside class="panel right-panel mobile-view" data-mobile-view="inventory">
+        <div class="right-section"><div class="section-head"><h2>Скины</h2><span>UNLOCKS</span></div><div class="skin-grid" id="skinGrid"></div></div>
+        <div class="right-section"><div class="section-head"><h2>Стиль забега</h2><span id="speedLabel">NORMAL</span></div><div class="mode-grid"><button class="mode-btn active" data-speed="normal"><span class="mode-icon">◌</span><span class="mode-name">Flow</span><span class="mode-desc">спокойный темп</span></button><button class="mode-btn" data-speed="rush"><span class="mode-icon">↯</span><span class="mode-name">Rush</span><span class="mode-desc">больше риска, XP</span></button><button class="mode-btn" data-speed="hard"><span class="mode-icon">✦</span><span class="mode-name">Hard</span><span class="mode-desc">молниеносный режим</span></button></div></div>
+        <div class="right-section"><div class="section-head"><h2>Локальный рейтинг</h2><span>THIS DEVICE</span></div><div id="leaderboard"></div></div>
+      </aside>
+      <section class="panel chat-panel mobile-view" data-mobile-view="chat">
+        <div class="section-head"><h2>Друзья и чат</h2><span id="friendCodeLabel">КОД: ------</span></div>
+        <div class="friend-tools"><input class="input" id="friendSearch" maxlength="64" placeholder="Имя или код друга"><button class="primary-btn" id="addFriendBtn">Добавить</button></div>
+        <div class="chat-friends" id="friendList"></div>
+        <div class="chat-messages" id="chatMessages"><div class="chat-empty">Добавь друга по имени или коду, чтобы начать общение.</div></div>
+        <div class="chat-compose"><input class="input" id="chatInput" maxlength="1000" placeholder="Сообщение"><input type="file" id="chatImageInput" accept="image/png,image/jpeg,image/gif,image/webp" class="hidden-ui"><button class="ghost-btn" id="chatImageBtn" title="Прикрепить фото">Фото</button><button class="ghost-btn" id="arenaInviteBtn">Позвать в арену</button><button class="primary-btn" id="sendChatBtn">Отправить</button></div>
+      </section>
+    </section>
+  </main>
+  <div class="modal-backdrop hidden-ui" id="profileModal"><div class="modal"><div class="eyebrow">PLAYER HUB · SERVER</div><h2>Кто сегодня играет?</h2><p>Выберите игрока из общей локальной базы или создайте нового. Прогресс и инвентарь сохраняются в папке игрока на сервере.</p><div class="player-list" id="playerList"></div><div class="modal-row"><input class="input" id="profileInput" maxlength="14" placeholder="Новое имя"><button class="primary-btn" id="createBtn">Создать</button></div></div></div>
+  <div class="modal-backdrop hidden-ui" id="lobbyModal"><div class="modal"><div class="eyebrow">ARENA HUB · ONLINE LOBBY</div><h2 id="lobbyTitle">Создать арену</h2><p id="lobbyDescription">Пригласите друзей кодом. Матч начнётся только после готовности всех участников.</p><div id="lobbySetup"><div class="modal-row"><button class="primary-btn" id="createLobbyBtn">Создать арену</button><input class="input" id="lobbyCodeInput" maxlength="6" placeholder="КОД" style="text-transform:uppercase"><button class="ghost-btn" id="joinLobbyBtn">Войти</button></div><div class="server-row hidden-ui" id="serverRow"><input class="input" id="serverUrlInput" placeholder="IP ПК с server.py, напр. 192.168.1.50:8000" autocomplete="off"><button class="ghost-btn" id="saveServerBtn" title="Сохранить адрес сервера">✓</button></div><p class="server-hint hidden-ui" id="serverHint">Телефон и ПК должны быть в одной сети Wi-Fi. Узнать IP на ПК: ipconfig → IPv4. На ПК поле не нужно.</p></div><div id="lobbyRoom" class="hidden-ui"><div class="eyebrow" style="text-align:center">КОД ПРИГЛАШЕНИЯ</div><div class="lobby-code" id="lobbyCode">------</div><div class="lobby-note" id="lobbyStatus">Подключаем игроков...</div><div class="lobby-players" id="lobbyPlayers"></div><div class="lobby-emotes"><button class="quick-emote" data-lobby-emote="😀">😀</button><button class="quick-emote" data-lobby-emote="😂">😂</button><button class="quick-emote" data-lobby-emote="❤️">❤️</button><button class="quick-emote" data-lobby-emote="🔥">🔥</button><button class="quick-emote" data-lobby-emote="👏">👏</button><button class="quick-emote" data-lobby-emote="😮">😮</button></div><div class="lobby-actions"><button class="primary-btn" id="readyBtn">Готово</button><button class="primary-btn hidden-ui" id="startLobbyBtn">Начать матч</button><button class="ghost-btn" id="leaveLobbyBtn">Выйти из арены</button></div></div><button class="ghost-btn" id="closeLobbyBtn" style="margin-top:10px">Закрыть</button></div></div>
+  <div class="modal-backdrop hidden-ui" id="customModal"><div class="modal"><div class="eyebrow">PROFILE STUDIO</div><h2>Кастомизация</h2><p>Эмодзи, цвет аватара и фото/GIF — бесплатно. Свой градиент змейки стоит 200 ◈ и сохраняется в профиле.</p><div class="custom-section"><div class="custom-label"><span>Эмодзи аватара</span><span class="owned-tag">FREE</span></div><div class="emoji-grid" id="emojiGrid"></div></div><div class="custom-section"><div class="custom-label"><span>Цвет аватара</span><span class="owned-tag">FREE</span></div><div class="swatch-grid" id="avatarSwatches"></div></div><div class="custom-section"><div class="custom-label"><span>Свой градиент змейки</span><span class="price-tag" id="customColorPrice">200 ◈</span></div><div class="color-row" id="customColorRow"></div></div><div class="custom-section"><div class="custom-label"><span>Фото / GIF аватара</span><span class="owned-tag" id="avatarImgPrice">БЕСПЛАТНО</span></div><div class="color-row" id="avatarImgRow"></div><input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/gif,image/webp" class="hidden-ui"></div><button class="ghost-btn" id="closeCustomBtn" style="margin-top:6px">Закрыть</button></div></div>
+  <div class="modal-backdrop hidden-ui ad-modal" id="adModal"><div class="modal"><div class="eyebrow" id="adEyebrow">REWARD VIDEO</div><h2 id="adTitle">Увеличить награды?</h2><p id="adText">Посмотри видео до конца, чтобы получить бонус к валюте.</p><video id="adVideo" controls preload="auto" playsinline></video><button class="primary-btn" id="recoverConfirm" disabled>Досмотреть видео</button><button class="ghost-btn" id="adClose" style="margin-left:7px">Закрыть</button><div class="ad-limit-note" id="adLimitNote"></div></div></div>
+  <div class="toast" id="toast"></div>
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const gridSize = 24;
+    const skins = [
+      { id: 'lime', name: 'Lime', color: '#c4f45b', cost: 0, glow: '#c4f45b' },
+      { id: 'cyan', name: 'Aqua', color: '#58ddda', cost: 80, glow: '#58ddda' },
+      { id: 'orange', name: 'Solar', color: '#ffae63', cost: 180, glow: '#ffae63' },
+      { id: 'rose', name: 'Rose', color: '#ff6f7e', cost: 320, glow: '#ff6f7e' },
+      { id: 'white', name: 'Chrome', color: '#edf3ff', cost: 550, glow: '#b8d4ff' },
+      { id: 'gold', name: 'Gold', color: '#f5d06f', cost: 900, glow: '#f5d06f' },
+      { id: 'sunset', name: 'Sunset', color: '#ff7e5f', gradient: ['#ff7e5f','#feb47b'], cost: 240, glow: '#ff7e5f' },
+      { id: 'ocean', name: 'Ocean', color: '#00c6ff', gradient: ['#00c6ff','#0072ff'], cost: 360, glow: '#00c6ff' },
+      { id: 'aurora', name: 'Aurora', color: '#a8ff78', gradient: ['#a8ff78','#78ffd6'], cost: 520, glow: '#78ffd6' },
+      { id: 'berry', name: 'Berry', color: '#f857a6', gradient: ['#f857a6','#ff5858'], cost: 680, glow: '#f857a6' },
+      { id: 'cosmic', name: 'Cosmic', color: '#7f7fd5', gradient: ['#7f7fd5','#91eae4'], cost: 850, glow: '#91eae4' }
+    ];
+    function resolveSkin(p) { if (p && p.skin === 'custom') { const color = p.customColor || '#8dff5b'; return p.customGradient ? { id: 'custom', name: 'Custom', color, gradient: [color, p.customGradient], glow: p.customGradient } : { id: 'custom', name: 'Custom', color, glow: color }; } return skins.find(s => s.id === (p && p.skin)) || skins[0]; }
+    const missionTemplates = [
+      ['Съешь {n} ядер', 'eat', [5, 10, 15, 25]], ['Набери {n} очков', 'score', [100, 250, 500, 1000]], ['Заверши {n} забега', 'runs', [1, 2, 3, 5]],
+      ['Продержись {n} секунд', 'survive', [20, 40, 60, 90]], ['Собери {n} ядер без паузы', 'combo', [3, 5, 8, 12]], ['Сделай длину {n}', 'length', [8, 12, 18, 25]],
+      ['Сыграй в режиме Hard {n} раз', 'hard', [1, 2, 3]], ['Собери {n} ядер в Rush', 'rush', [5, 10, 20]], ['Не врежься {n} секунд', 'clean', [30, 60, 120]]
+    ];
+    const missionCatalog = Array.from({ length: 100 }, (_, index) => { const template = missionTemplates[index % missionTemplates.length]; const values = template[2]; const value = values[Math.floor(index / missionTemplates.length) % values.length]; return { id: `mission-${index + 1}`, label: template[0].replace('{n}', value), type: template[1], goal: value, reward: 50 + (index % 10) * 15 }; });
+    let apiBase = computeApiBase();
+    function computeApiBase() { if (location.protocol !== 'file:') return '/api'; const saved = (localStorage.getItem('neonSnakeServerUrl') || '').trim().replace(/\/+$/, ''); if (!saved) return ''; return `${/^https?:\/\//i.test(saved) ? saved : 'http://' + saved}/api`; }
+    const localStoreKey = 'neonSnakeOfflineProfiles';
+    const activeProfileKey = 'neonSnakeActiveProfile';
+    let profiles = {};
+    let activeProfileId = '';
+    let lastBalance = null;
+    let activeLobby = null;
+    let lobbyPoll = null;
+    let gameState = { running: false, paused: false, snake: [], visualSnake: [], food: null, particles: [], direction: { x: 1, y: 0 }, next: { x: 1, y: 0 }, score: 0, eaten: 0, runCoins: 0, taskCoins: 0, adCoins: 0, startedAt: 0, lastTick: 0, speed: 'normal', pointer: null };
+    loadPlayers();
+    loadAdList();
+    loadSavedMusic();
+    setTimeout(() => { const splash = document.getElementById('splash'); if (splash) { splash.classList.add('hide'); setTimeout(() => splash.remove(), 650); } }, 3600);
+
+    async function api(path, options = {}) { try { if (!apiBase && location.protocol === 'file:') throw new Error('NO_SERVER'); const response = await fetch(`${apiBase}${path}`, { headers: { 'Content-Type': 'application/json' }, ...options }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Ошибка сервера'); return data; } catch (error) { if (path.startsWith('/lobbies') || path.startsWith('/friends') || path.startsWith('/chats')) throw new Error(netErrorText(error)); return localApi(path, options); } }
+    function netErrorText(error) { if (/NO_SERVER/.test(error.message)) return 'Сначала укажи адрес сервера — IP компьютера, где запущен server.py.'; return /fetch|network|failed|connect|refus|timeout/i.test(error.message || '') ? 'Нет связи с сервером. Проверь IP и что server.py запущен на ПК.' : error.message; }
+    function localApi(path, options) { const saved = JSON.parse(localStorage.getItem(localStoreKey) || '{}'); const method = options.method || 'GET'; if (path === '/players' && method === 'GET') return Object.values(saved).map(profile => ({ id: profile.id, name: profile.name, profile })); if (path === '/players' && method === 'POST') { const body = JSON.parse(options.body || '{}'); const name = body.name?.trim(); if (!name) throw new Error('Имя не может быть пустым'); const profile = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), name, level: 1, xp: 0, coins: 0, best: 0, totalScore: 0, totalRuns: 0, skin: 'lime', unlocked: ['lime'], dailyDate: todayKey(), missions: dailyMissions(todayKey()) }; saved[profile.id] = profile; localStorage.setItem(localStoreKey, JSON.stringify(saved)); return profile; } const id = path.split('/').pop(); if (method === 'PUT') { const profile = JSON.parse(options.body); saved[id] = profile; localStorage.setItem(localStoreKey, JSON.stringify(saved)); return profile; } return saved[id]; }
+    async function loadPlayers() { try { const players = await api('/players'); profiles = Object.fromEntries(players.map(item => [item.id, item.profile])); activeProfileId = players.some(item => item.id === localStorage.getItem(activeProfileKey)) ? localStorage.getItem(activeProfileKey) : players[0]?.id || ''; if (activeProfileId) localStorage.setItem(activeProfileKey, activeProfileId); renderPlayerList(players); if (!activeProfileId) openProfileModal(); else { renderAll(); applyTheme(profile().theme || 'dark'); document.getElementById('friendCodeLabel').textContent = `КОД: ${activeProfileId.slice(0,8).toUpperCase()}`; drawIdle(); loadFriends(); } } catch (error) { openProfileModal(); toast('Запустите server.py: ' + error.message); } }
+    async function save() { const current = profile(); if (current) await api(`/players/${current.id}`, { method: 'PUT', body: JSON.stringify(current) }); }
+    function profile() { return profiles[activeProfileId]; }
+    function openProfileModal() { document.getElementById('profileModal').classList.remove('hidden-ui'); setTimeout(() => document.getElementById('profileInput').focus(), 30); }
+    function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden-ui'); }
+    function toast(message) { const el = document.getElementById('toast'); el.textContent = message; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2300); }
+    function openLobbyModal() { document.getElementById('lobbyModal').classList.remove('hidden-ui'); if (activeLobby) renderLobby(activeLobby); }
+    function closeLobbyModal() { document.getElementById('lobbyModal').classList.add('hidden-ui'); }
+    function lobbyRequest(path, method = 'GET', body) { return api(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) }); }
+    async function createLobby() { if (!profile()) return toast('Сначала создайте профиль'); try { activeLobby = await lobbyRequest('/lobbies', 'POST', { playerId: activeProfileId, name: profile().name }); lobbyMatchStarted = false; lastLobbyEmoteId = ''; renderLobby(activeLobby); startLobbyPolling(); toast(`Арена ${activeLobby.code} создана`); } catch (error) { toast(error.message); } }
+    async function joinLobby() { const code = document.getElementById('lobbyCodeInput').value.trim().toUpperCase(); if (!profile()) return toast('Сначала создайте профиль'); if (code.length !== 6) return toast('Введите 6-значный код'); try { activeLobby = await lobbyRequest(`/lobbies/${code}/join`, 'POST', { playerId: activeProfileId, name: profile().name }); lobbyMatchStarted = false; lastLobbyEmoteId = ''; renderLobby(activeLobby); startLobbyPolling(); toast(`Вы вошли в арену ${code}`); } catch (error) { toast(error.message); } }
+    function startLobbyPolling() { clearInterval(lobbyPoll); lobbyPoll = setInterval(async () => { if (!activeLobby) { clearInterval(lobbyPoll); return; } try { const lobby = await lobbyRequest(`/lobbies/${activeLobby.code}`); activeLobby = lobby; renderLobby(lobby); if (lobby.started && !lobbyMatchStarted) beginLobbyMatch(); } catch (error) { clearInterval(lobbyPoll); toast(error.message); } }, 1200); }
+    let lobbyMatchStarted = false;
+    let lastLobbyEmoteId = '';
+    function beginLobbyMatch() { closeLobbyModal(); toast('Матч начинается'); if (!lobbyMatchStarted) { lobbyMatchStarted = true; if (!gameState.running) startGame(); } }
+    function renderLobby(lobby) { document.getElementById('lobbySetup').classList.add('hidden-ui'); document.getElementById('lobbyRoom').classList.remove('hidden-ui'); document.getElementById('lobbyTitle').textContent = `Арена ${lobby.code}`; document.getElementById('lobbyDescription').textContent = lobby.started ? 'Матч запущен.' : 'Нажмите «Готово», когда будете готовы. Хост начнёт матч после всех участников.'; document.getElementById('lobbyCode').textContent = lobby.code; document.getElementById('lobbyPlayers').innerHTML = lobby.players.map(player => `<div class="lobby-player ${player.ready ? 'ready' : ''}"><span>${escapeHtml(player.name)}${player.id === lobby.hostId ? ' · HOST' : ''}</span><span class="ready-state">${player.ready ? '● ГОТОВ' : '○ ЖДЁТ'}</span></div>`).join(''); document.getElementById('gameEmotes').classList.toggle('hidden-ui', !lobby.started); const emotes = lobby.emotes || []; const lastIndex = lastLobbyEmoteId ? emotes.findIndex(item => item.id === lastLobbyEmoteId) : -1; for (const item of emotes.slice(lastIndex + 1)) if (item.playerId !== activeProfileId) toast(`${item.name}: ${item.emote}`); if (emotes.length) lastLobbyEmoteId = emotes[emotes.length - 1].id; const me = lobby.players.find(player => player.id === activeProfileId); const isReady = Boolean(me?.ready); const isHost = lobby.hostId === activeProfileId; document.getElementById('readyBtn').textContent = isReady ? 'Не готов' : 'Готово'; document.getElementById('readyBtn').disabled = lobby.started; document.getElementById('startLobbyBtn').classList.toggle('hidden-ui', !isHost || !lobby.allReady || lobby.started); document.getElementById('lobbyStatus').textContent = lobby.started ? '● МАТЧ ИДЁТ' : `${lobby.players.filter(player => player.ready).length} / ${lobby.players.length} готовы`; }
+    async function toggleReady() { if (!activeLobby) return; const me = activeLobby.players.find(player => player.id === activeProfileId); try { activeLobby = await lobbyRequest(`/lobbies/${activeLobby.code}/ready`, 'POST', { playerId: activeProfileId, ready: !me?.ready }); renderLobby(activeLobby); } catch (error) { toast(error.message); } }
+    async function startLobbyMatch() { if (!activeLobby) return; try { activeLobby = await lobbyRequest(`/lobbies/${activeLobby.code}/start`, 'POST', { playerId: activeProfileId }); renderLobby(activeLobby); beginLobbyMatch(); } catch (error) { toast(error.message); } }
+    function leaveLobby() { clearInterval(lobbyPoll); activeLobby = null; lobbyMatchStarted = false; lastLobbyEmoteId = ''; document.getElementById('gameEmotes').classList.add('hidden-ui'); document.getElementById('lobbyRoom').classList.add('hidden-ui'); document.getElementById('lobbySetup').classList.remove('hidden-ui'); document.getElementById('lobbyTitle').textContent = 'Создать арену'; document.getElementById('lobbyDescription').textContent = 'Пригласите друзей кодом. Матч начнётся только после готовности всех участников.'; }
+    function renderPlayerList(players) { document.getElementById('playerList').innerHTML = players.length ? players.map(item => `<button class="player-option" data-player="${item.id}"><span>${escapeHtml(item.name)}</span><small>LVL ${String(item.profile.level).padStart(2, '0')} · ${item.profile.best} BEST</small></button>`).join('') : '<small style="color:var(--muted)">Пока нет игроков. Создайте первого.</small>'; document.querySelectorAll('[data-player]').forEach(button => button.addEventListener('click', () => selectPlayer(button.dataset.player))); }
+    async function selectPlayer(id) { activeProfileId = id; selectedFriendId = ''; chatCache = []; localStorage.setItem(activeProfileKey, id); closeProfileModal(); renderAll(); applyTheme(profile().theme || 'dark'); document.getElementById('friendCodeLabel').textContent = `КОД: ${id.slice(0,8).toUpperCase()}`; await loadFriends(); drawIdle(); toast(`Профиль ${profile().name} загружен`); }
+    function renderAll() { renderProfiles(); renderProfile(); renderSkins(); renderLeaderboard(); }
+    function renderProfiles() { const select = document.getElementById('profileSelect'); select.innerHTML = Object.values(profiles).map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join(''); select.value = activeProfileId; }
+    function todayKey(offset = 0) { const date = new Date(); date.setDate(date.getDate() + offset); return date.toISOString().slice(0, 10); }
+    function dailyMissions(key) { const seed = [...key].reduce((sum, char) => sum + char.charCodeAt(0), 0); return [0, 1, 2].map(step => { const base = missionCatalog[(seed + step * 17) % missionCatalog.length]; return { ...base, progress: 0, done: false }; }); }
+    function ensureDailyMissions(p) { if (!p.dailyDate) { p.dailyDate = todayKey(); p.missions = dailyMissions(p.dailyDate); } if (p.dailyDate !== todayKey()) { p.previousMissions = p.missions; p.previousMissionDate = p.dailyDate; p.dailyDate = todayKey(); p.missions = dailyMissions(p.dailyDate); } }
+    function renderMission(m, missed = false) { return `<div class="mission ${missed ? 'missed' : ''}"><div class="mission-line"><span>${m.label}</span><span>${missed ? 'NOT DONE' : m.done ? 'DONE' : '+' + m.reward + ' XP'}</span></div><small>${Math.min(m.progress || 0, m.goal)} / ${m.goal}</small><div class="mini-progress"><i style="width:${Math.min(100, (m.progress || 0) / m.goal * 100)}%"></i></div>${missed && !m.recovered ? `<div class="mission-actions"><small>Можно вернуть прогресс</small><button class="recover-btn" data-recover="${m.id}">▶ Смотреть рекламу</button></div>` : ''}</div>`; }
+    function renderProfile() { const p = profile(); if (!p) return; ensureDailyMissions(p); document.getElementById('playerName').textContent = p.name; renderAvatar(document.getElementById('avatar'), p); const needed = p.level * 100; document.getElementById('playerLevel').textContent = `LEVEL ${String(p.level).padStart(2, '0')} · ${rankName(p.level)}`; document.getElementById('xpLabel').textContent = `${p.xp} / ${needed} XP`; document.getElementById('xpFill').style.width = `${Math.min(100, p.xp / needed * 100)}%`; const coinLabel = document.getElementById('coinLabel'); coinLabel.textContent = `◈ ${p.coins}`; document.getElementById('walletDetail').innerHTML = `Забег <b>+${gameState.runCoins}</b> · задания <b>+${gameState.taskCoins}</b> · реклама <b>+${gameState.adCoins}</b>`; if (lastBalance !== null && lastBalance !== p.coins) { coinLabel.classList.remove('balance-pulse'); void coinLabel.offsetWidth; coinLabel.classList.add('balance-pulse'); } lastBalance = p.coins; const walletBtn = document.getElementById('walletAdBtn'); const adsLeft = adsLeftThisHour(); walletBtn.disabled = adsLeft <= 0; walletBtn.textContent = adsLeft > 0 ? `▶ Смотреть рекламу · +${AD_COIN_REWARD} ◈ (${adsLeft}/${AD_LIMIT})` : '▶ Лимит рекламы: 5 в час исчерпан'; document.getElementById('bestValue').textContent = String(p.best).padStart(4, '0'); document.querySelectorAll('[data-theme-choice]').forEach(button => button.classList.toggle('active', button.dataset.themeChoice === (p.theme || 'dark'))); document.getElementById('missions').innerHTML = p.missions.map(m => renderMission(m)).join('') + (p.previousMissions?.some(m => !m.done) ? `<div class="tomorrow-title" style="color:var(--red)">ПРОСРОЧЕНО · ${p.previousMissionDate}</div>${p.previousMissions.filter(m => !m.done).map(m => renderMission(m, true)).join('')}` : '') + `<div class="tomorrow-title">ЗАВТРА · ${todayKey(1)}</div>${dailyMissions(todayKey(1)).map(m => `<div class="tomorrow-mission">${m.label} · +${m.reward} XP</div>`).join('')}`; document.querySelectorAll('[data-recover]').forEach(button => button.addEventListener('click', () => openRecovery(button.dataset.recover))); }
+    function skinPreview(s) { return s.gradient ? `linear-gradient(135deg,${s.gradient.join(',')})` : s.color; }
+    function renderSkins() { const p = profile(); if (!p) return; p.unlocked ||= ['lime']; const custom = p.customUnlocked ? [{ id: 'custom', name: 'Мой градиент', color: p.customColor || '#8dff5b', gradient: p.customGradient ? [p.customColor || '#8dff5b', p.customGradient] : null, cost: 0, glow: p.customGradient || p.customColor || '#8dff5b' }] : []; const list = [...skins, ...custom]; document.getElementById('skinGrid').innerHTML = list.map(s => { const unlocked = p.unlocked.includes(s.id) || s.id === 'custom'; return `<button class="skin ${p.skin === s.id ? 'active' : ''}" data-skin="${s.id}"><i class="skin-orb" style="background:${skinPreview(s)};color:${s.glow}"></i><span class="skin-name">${s.name}</span>${unlocked ? '' : `<span class="skin-price">◈${s.cost}</span>`}</button>`; }).join(''); document.querySelectorAll('[data-skin]').forEach(btn => btn.addEventListener('click', () => { const selected = list.find(s => s.id === btn.dataset.skin); if (!p.unlocked.includes(selected.id) && selected.id !== 'custom') { if (p.coins < selected.cost) return toast(`Нужно ещё ${selected.cost - p.coins} ◈`); p.coins -= selected.cost; p.unlocked.push(selected.id); toast(`${selected.name} разблокирован`); } p.skin = selected.id; save(); renderAll(); }); }
+    function renderLeaderboard() { const values = Object.values(profiles).sort((a,b) => b.best - a.best); document.getElementById('leaderboard').innerHTML = values.map((p, i) => `<div class="leader"><div><div class="leader-name">${i + 1}. ${escapeHtml(p.name)}${p.id === activeProfileId ? ' · you' : ''}</div><div class="leader-meta">LVL ${String(p.level).padStart(2,'0')} · ${p.totalRuns} RUNS</div></div><div class="leader-score">${p.best}</div></div>`).join(''); }
+    function rankName(level) { return level < 3 ? 'ROOKIE' : level < 6 ? 'SCOUT' : level < 10 ? 'HUNTER' : 'LEGEND'; }
+    function escapeHtml(text) { return text.replace(/[&<>'"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' }[c])); }
+    function addXp(amount) { const p = profile(); p.xp += amount; while (p.xp >= p.level * 100) { p.xp -= p.level * 100; p.level++; toast(`Новый уровень: ${p.level}`); } }
+    function showGain(amount, source) { const pop = document.createElement('div'); pop.className = 'gain-pop'; pop.textContent = `+${amount} ◈ · ${source}`; pop.style.left = `${Math.min(window.innerWidth - 150, 24 + Math.random() * 150)}px`; pop.style.top = `${Math.max(80, window.innerHeight * .24 + Math.random() * 30)}px`; document.body.appendChild(pop); setTimeout(() => pop.remove(), 1200); }
+    function addCoins(amount, source) { if (!amount) return; const p = profile(); p.coins += amount; if (source === 'забег') gameState.runCoins += amount; if (source === 'задания') gameState.taskCoins += amount; if (source === 'реклама') gameState.adCoins += amount; showGain(amount, source); renderProfile(); }
+    function updateMission(type, amount) { const p = profile(); ensureDailyMissions(p); const missions = p.missions.filter(x => x.type === type || (type === 'eat' && x.id === 'eat') || (type === 'score' && x.id === 'score') || (type === 'runs' && x.id === 'runs')); missions.forEach(m => { if (!m.done && amount > 0) { m.progress += amount; if (m.progress >= m.goal) { m.done = true; addXp(m.reward); addCoins(45, 'задания'); toast(`Задание выполнено: +${m.reward} XP · +45 ◈`); } } }); }
+    function resetGame() { gameState.snake = [{ x: 12, y: 12 }, { x: 11, y: 12 }, { x: 10, y: 12 }]; gameState.visualSnake = gameState.snake.map(part => ({ ...part })); gameState.particles = []; gameState.direction = { x: 1, y: 0 }; gameState.next = { x: 1, y: 0 }; gameState.score = 0; gameState.eaten = 0; gameState.runCoins = 0; gameState.taskCoins = 0; gameState.adCoins = 0; gameState.startedAt = performance.now(); gameState.lastTick = 0; gameState.pointer = null; placeFood(); updateStats(); renderProfile(); }
+    function placeFood() { let food; do { food = { x: Math.floor(Math.random() * gridSize), y: Math.floor(Math.random() * gridSize), pulse: Math.random() * Math.PI }; } while (gameState.snake.some(part => part.x === food.x && part.y === food.y)); gameState.food = food; }
+    function startGame() { if (gameState.running) return; resetGame(); gameState.running = true; gameState.paused = false; setOverlay(false); document.getElementById('statusChip').textContent = '● LIVE'; document.getElementById('statusChip').style.color = 'var(--lime)'; requestAnimationFrame(loop); }
+    function endGame() { gameState.running = false; const p = profile(); p.totalRuns++; p.totalScore += gameState.score; if (gameState.score > p.best) { p.best = gameState.score; toast('Новый личный рекорд'); } updateMission('score', gameState.score); updateMission('runs', 1); addXp(Math.floor(gameState.score / 8) + gameState.eaten * 3); addCoins(Math.floor(gameState.score / 20) + gameState.eaten, 'забег'); save(); renderAll(); setOverlay(true, 'RUN OVER', `Счёт ${gameState.score} · длина ${gameState.snake.length}. Попробуем ещё?`); document.getElementById('statusChip').textContent = '● ENDED'; document.getElementById('statusChip').style.color = 'var(--red)'; draw(); if (p.totalRuns % 10 === 0) openInterstitialAd(); }
+    function loop(time) { if (!gameState.running) return; const interval = gameState.speed === 'hard' ? 28 : gameState.speed === 'rush' ? 55 : 108; if (!gameState.paused && time - gameState.lastTick > interval) { tick(); gameState.lastTick = time; } draw(); requestAnimationFrame(loop); }
+    function tick() { gameState.direction = gameState.next; const head = gameState.snake[0]; const nextHead = { x: head.x + gameState.direction.x, y: head.y + gameState.direction.y }; if (nextHead.x < 0 || nextHead.y < 0 || nextHead.x >= gridSize || nextHead.y >= gridSize || gameState.snake.some(s => s.x === nextHead.x && s.y === nextHead.y)) { endGame(); return; } gameState.snake.unshift(nextHead); if (nextHead.x === gameState.food.x && nextHead.y === gameState.food.y) { gameState.score += gameState.speed === 'hard' ? 25 : gameState.speed === 'rush' ? 15 : 10; gameState.eaten++; spawnEatBurst(nextHead); updateMission('eat', 1); updateMission('hard', gameState.speed === 'hard' ? 1 : 0); updateMission('rush', gameState.speed === 'rush' ? 1 : 0); updateMission('combo', 1); addXp(gameState.speed === 'hard' ? 10 : gameState.speed === 'rush' ? 7 : 4); if (gameState.eaten % 5 === 0) addCoins(10, 'забег'); placeFood(); updateStats(); } else { gameState.snake.pop(); } updateMission('survive', Math.floor((performance.now() - gameState.startedAt) / 1000)); }
+    function updateStats() { document.getElementById('scoreValue').textContent = String(gameState.score).padStart(4, '0'); document.getElementById('lengthValue').textContent = String(gameState.snake.length).padStart(2, '0'); document.getElementById('multiplierValue').textContent = `x${(1 + gameState.eaten * .1).toFixed(1)}`; }
+    function setOverlay(show, kicker = 'RUN INITIALIZED', text = 'Нажми пробел или кнопку ниже, чтобы войти в сектор.') { const overlay = document.getElementById('overlay'); overlay.classList.toggle('hidden', !show); document.getElementById('overlayKicker').textContent = kicker; document.getElementById('overlayTitle').textContent = show && kicker === 'RUN OVER' ? 'Сектор закрыт' : 'Готовы?'; document.getElementById('overlayText').textContent = text; document.getElementById('startBtn').textContent = show && kicker === 'RUN OVER' ? 'Новый забег' : 'Начать забег'; }
+    function drawIdle() { resetGame(); draw(); }
+    function draw() { const size = canvas.width / gridSize; ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#11151d'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.strokeStyle = 'rgba(118,137,159,.07)'; ctx.lineWidth = 1; for (let i = 1; i < gridSize; i++) { ctx.beginPath(); ctx.moveTo(i * size, 0); ctx.lineTo(i * size, canvas.height); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * size); ctx.lineTo(canvas.width, i * size); ctx.stroke(); } if (gameState.food) { const pulse = 1 + Math.sin(Date.now() / 220 + gameState.food.pulse) * .08; const fx = gameState.food.x * size + size / 2, fy = gameState.food.y * size + size / 2; ctx.shadowBlur = 23; ctx.shadowColor = '#ffae63'; ctx.fillStyle = '#ffae63'; ctx.beginPath(); ctx.arc(fx, fy, size * .25 * pulse, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; } const selected = resolveSkin(profile()); gameState.snake.forEach((part, index) => { const pad = index === 0 ? 3 : 5; const x = part.x * size + pad, y = part.y * size + pad; const gradient = ctx.createLinearGradient(x, y, x + size, y + size); gradient.addColorStop(0, selected.color); gradient.addColorStop(1, index === 0 ? '#ffffff' : selected.glow); ctx.fillStyle = gradient; ctx.shadowBlur = index === 0 ? 16 : 7; ctx.shadowColor = selected.glow; roundRect(ctx, x, y, size - pad * 2, size - pad * 2, index === 0 ? 7 : 5); ctx.fill(); ctx.shadowBlur = 0; if (index === 0) { ctx.fillStyle = '#101319'; const eyeX = x + size * .3 + gameState.direction.x * 3, eyeY = y + size * .31 + gameState.direction.y * 3; ctx.beginPath(); ctx.arc(eyeX, eyeY, 2.2, 0, Math.PI * 2); ctx.fill(); } }); }
+    function spawnEatBurst(cell) { for (let i = 0; i < 18; i++) { const angle = Math.random() * Math.PI * 2; const speed = .04 + Math.random() * .11; gameState.particles.push({ x: cell.x + .5, y: cell.y + .5, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, size: 2 + Math.random() * 4 }); } }
+    function draw() { const size = canvas.width / gridSize; ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#11151d'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.strokeStyle = 'rgba(118,137,159,.07)'; ctx.lineWidth = 1; for (let i = 1; i < gridSize; i++) { ctx.beginPath(); ctx.moveTo(i * size, 0); ctx.lineTo(i * size, canvas.height); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * size); ctx.lineTo(canvas.width, i * size); ctx.stroke(); } if (gameState.food) { const pulse = 1 + Math.sin(Date.now() / 220 + gameState.food.pulse) * .08; const fx = gameState.food.x * size + size / 2, fy = gameState.food.y * size + size / 2; ctx.shadowBlur = 28; ctx.shadowColor = '#ffae63'; ctx.fillStyle = '#ffae63'; ctx.beginPath(); ctx.arc(fx, fy, size * .25 * pulse, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; } gameState.particles = gameState.particles.filter(particle => particle.life > 0); gameState.particles.forEach(particle => { particle.x += particle.vx; particle.y += particle.vy; particle.life -= .045; const life = Math.max(0, particle.life); ctx.globalAlpha = life; ctx.fillStyle = '#ffdd8a'; ctx.shadowBlur = 18; ctx.shadowColor = '#ffae63'; ctx.beginPath(); ctx.arc(particle.x * size, particle.y * size, Math.max(.1, particle.size * life), 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; }); ctx.globalAlpha = 1; const selected = resolveSkin(profile()); gameState.snake.forEach((part, index) => { const visual = gameState.visualSnake[index] || (gameState.visualSnake[index] = { ...part }); visual.x += (part.x - visual.x) * .34; visual.y += (part.y - visual.y) * .34; const pad = index === 0 ? 3 : 5; const x = visual.x * size + pad, y = visual.y * size + pad; const gradient = ctx.createLinearGradient(x, y, x + size, y + size); gradient.addColorStop(0, selected.color); gradient.addColorStop(1, index === 0 ? '#ffffff' : selected.glow); ctx.fillStyle = gradient; ctx.shadowBlur = index === 0 ? 22 : 10; ctx.shadowColor = selected.glow; roundRect(ctx, x, y, size - pad * 2, size - pad * 2, index === 0 ? 7 : 5); ctx.fill(); ctx.shadowBlur = 0; if (index === 0) { ctx.fillStyle = '#101319'; const eyeX = x + size * .3 + gameState.direction.x * 3, eyeY = y + size * .31 + gameState.direction.y * 3; ctx.beginPath(); ctx.arc(eyeX, eyeY, 2.2, 0, Math.PI * 2); ctx.fill(); } }); }
+    function roundRect(context, x, y, width, height, radius) { context.beginPath(); context.moveTo(x + radius, y); context.arcTo(x + width, y, x + width, y + height, radius); context.arcTo(x + width, y + height, x, y + height, radius); context.arcTo(x, y + height, x, y, radius); context.arcTo(x, y, x + width, y, radius); context.closePath(); }
+    function setDirection(x, y) { if (x + gameState.next.x === 0 && y + gameState.next.y === 0) return; gameState.next = { x, y }; }
+    document.addEventListener('keydown', e => { const map = { ArrowUp: [0,-1], KeyW: [0,-1], ArrowDown: [0,1], KeyS: [0,1], ArrowLeft: [-1,0], KeyA: [-1,0], ArrowRight: [1,0], KeyD: [1,0] }; if (map[e.code]) { e.preventDefault(); if (!gameState.running) startGame(); setDirection(...map[e.code]); return; } if (e.code === 'Space') { e.preventDefault(); if (!gameState.running) startGame(); else { gameState.paused = !gameState.paused; toast(gameState.paused ? 'Пауза' : 'Продолжаем'); } } });
+    function steerToward(clientX, clientY) { if (!gameState.running || gameState.paused || !gameState.snake.length) return; const rect = canvas.getBoundingClientRect(); if (!rect.width || !rect.height) return; const px = (clientX - rect.left) / rect.width * gridSize - .5; const py = (clientY - rect.top) / rect.height * gridSize - .5; const head = gameState.snake[0]; const dx = px - head.x, dy = py - head.y; if (Math.abs(dx) < .45 && Math.abs(dy) < .45) return; const dir = gameState.direction; const options = Math.abs(dx) >= Math.abs(dy) ? [{ x: Math.sign(dx), y: 0 }, { x: 0, y: Math.sign(dy) }] : [{ x: 0, y: Math.sign(dy) }, { x: Math.sign(dx), y: 0 }]; for (const option of options) { if (!option.x && !option.y) continue; if (option.x + dir.x === 0 && option.y + dir.y === 0) continue; if (option.x === dir.x && option.y === dir.y) return; setDirection(option.x, option.y); return; } }
+    const gameArea = document.getElementById('gameArea');
+    gameArea.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; if (!gameState.running) startGame(); steerToward(e.clientX, e.clientY); });
+    gameArea.addEventListener('pointermove', e => steerToward(e.clientX, e.clientY));
+    document.querySelectorAll('[data-dir]').forEach(btn => { btn.addEventListener('pointerdown', e => { e.preventDefault(); if (!gameState.running) startGame(); const parts = btn.dataset.dir.split(','); setDirection(Number(parts[0]), Number(parts[1])); }); });
+    document.getElementById('dpadPause').addEventListener('click', () => { if (!gameState.running) { startGame(); return; } gameState.paused = !gameState.paused; toast(gameState.paused ? 'Пауза' : 'Продолжаем'); });
+    document.getElementById('stopBtn').addEventListener('click', () => { if (gameState.running) endGame(); else toast('Забег не запущен'); });
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('profileSelect').addEventListener('change', e => { if (gameState.running) endGame(); activeProfileId = e.target.value; renderAll(); drawIdle(); });
+    document.getElementById('newProfileBtn').addEventListener('click', openProfileModal);
+    document.getElementById('arenaBtn').addEventListener('click', openLobbyModal);
+    document.getElementById('createLobbyBtn').addEventListener('click', createLobby);
+    document.getElementById('joinLobbyBtn').addEventListener('click', joinLobby);
+    document.getElementById('readyBtn').addEventListener('click', toggleReady);
+    document.getElementById('startLobbyBtn').addEventListener('click', startLobbyMatch);
+    document.getElementById('leaveLobbyBtn').addEventListener('click', leaveLobby);
+    document.getElementById('closeLobbyBtn').addEventListener('click', () => { leaveLobby(); closeLobbyModal(); });
+    document.getElementById('createBtn').addEventListener('click', createProfile);
+    document.getElementById('profileInput').addEventListener('keydown', e => { if (e.key === 'Enter') createProfile(); });
+    document.querySelectorAll('[data-speed]').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('[data-speed]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); gameState.speed = btn.dataset.speed; document.getElementById('speedLabel').textContent = btn.dataset.speed.toUpperCase(); }));
+    let recoveryMissionId = null;
+    let adMode = 'recovery';
+    let adVideos = ['ads.mp4', 'ads1.mp4', 'ads2.mp4', 'ads3.mp4', 'ads4.mp4'];
+    const AD_LIMIT = 5;
+    const AD_COIN_REWARD = 100;
+    async function loadAdList() { try { const list = await api('/ads'); if (Array.isArray(list) && list.length) adVideos = list; } catch (error) { /* офлайн-режим: используем локальный список */ } }
+    function adsLeftThisHour() { const p = profile(); if (!p) return AD_LIMIT; const hourAgo = Date.now() - 3600000; p.adViews = (p.adViews || []).filter(t => t > hourAgo); return Math.max(0, AD_LIMIT - p.adViews.length); }
+    function updateAdNote() { const note = document.getElementById('adLimitNote'); if (note) note.textContent = adMode === 'interstitial' ? 'Показ не расходует лимит бонусной рекламы.' : `Случайный ролик · осталось в этом часе: ${adsLeftThisHour()} / ${AD_LIMIT}`; }
+    function playRewardVideo() { const video = document.getElementById('adVideo'); const src = adVideos[Math.floor(Math.random() * adVideos.length)]; if (video.getAttribute('src') !== src) video.src = src; video.controls = true; video.muted = false; video.volume = 1; video.currentTime = 0; video.load(); video.play().catch(() => { toast('Нажмите ▶ на видео, чтобы запустить рекламу'); }); }
+    function openRecovery(id) { if (adsLeftThisHour() <= 0) return toast('Лимит рекламы: 5 роликов в час. Загляни позже.'); adMode = 'recovery'; recoveryMissionId = id; document.getElementById('adEyebrow').textContent = 'RECOVERY PROTOCOL'; document.getElementById('adTitle').textContent = 'Вернуть прогресс?'; document.getElementById('adText').textContent = 'Посмотри видео до конца, чтобы восстановить просроченное задание.'; document.getElementById('recoverConfirm').style.display = ''; document.getElementById('recoverConfirm').textContent = 'Досмотреть видео'; document.getElementById('adModal').classList.remove('hidden-ui'); document.getElementById('recoverConfirm').disabled = true; updateAdNote(); playRewardVideo(); }
+    function openWalletAd() { if (adsLeftThisHour() <= 0) return toast('Лимит рекламы: 5 роликов в час. Загляни позже.'); adMode = 'coins'; document.getElementById('adEyebrow').textContent = 'REWARD BOOST'; document.getElementById('adTitle').textContent = 'Получить валюту?'; document.getElementById('adText').textContent = `Посмотри случайную рекламу до конца и получи ${AD_COIN_REWARD} ◈.`; document.getElementById('recoverConfirm').style.display = ''; document.getElementById('recoverConfirm').textContent = 'Досмотреть видео'; document.getElementById('adModal').classList.remove('hidden-ui'); document.getElementById('recoverConfirm').disabled = true; updateAdNote(); playRewardVideo(); }
+    function openInterstitialAd() { adMode = 'interstitial'; document.getElementById('adEyebrow').textContent = 'AFTER-RUN AD'; document.getElementById('adTitle').textContent = 'Рекламная пауза'; document.getElementById('adText').textContent = 'Каждые 10 завершённых забегов показывается случайный ролик.'; document.getElementById('recoverConfirm').style.display = 'none'; document.getElementById('adModal').classList.remove('hidden-ui'); updateAdNote(); playRewardVideo(); }
+    document.getElementById('adVideo').addEventListener('ended', () => { if (adMode === 'interstitial') return; document.getElementById('recoverConfirm').disabled = false; document.getElementById('recoverConfirm').textContent = adMode === 'coins' ? 'Забрать 100 ◈' : 'Восстановить прогресс'; });
+    document.getElementById('recoverConfirm').addEventListener('click', () => { const p = profile(); p.adViews = (p.adViews || []).filter(t => t > Date.now() - 3600000); p.adViews.push(Date.now()); if (adMode === 'coins') { addCoins(AD_COIN_REWARD, 'реклама'); toast(`Реклама: +${AD_COIN_REWARD} ◈`); } else { const missed = p.previousMissions?.find(m => m.id === recoveryMissionId); if (missed) { p.missions.push({ ...missed, done: false, recovered: true }); p.previousMissions = p.previousMissions.filter(m => m.id !== recoveryMissionId); save(); renderAll(); toast('Прогресс восстановлен'); } } save(); updateAdNote(); renderProfile(); document.getElementById('adModal').classList.add('hidden-ui'); });
+    document.getElementById('adClose').addEventListener('click', () => { const video = document.getElementById('adVideo'); video.pause(); video.currentTime = 0; document.getElementById('adModal').classList.add('hidden-ui'); });
+    document.getElementById('walletAdBtn').addEventListener('click', openWalletAd);
+    document.querySelectorAll('[data-theme-choice]').forEach(button => button.addEventListener('click', () => { const p = profile(); if (!p) return; p.theme = button.dataset.themeChoice; applyTheme(p.theme); save(); renderProfile(); }));
+    document.querySelectorAll('[data-lobby-emote]').forEach(button => button.addEventListener('click', () => sendLobbyEmote(button.dataset.lobbyEmote)));
+    document.getElementById('addFriendBtn').addEventListener('click', addFriendFromInput);
+    document.getElementById('friendSearch').addEventListener('keydown', e => { if (e.key === 'Enter') addFriendFromInput(); });
+    document.getElementById('sendChatBtn').addEventListener('click', sendChatFromInput);
+    document.getElementById('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendChatFromInput(); });
+    document.getElementById('chatImageBtn').addEventListener('click', () => document.getElementById('chatImageInput').click());
+    document.getElementById('musicPick').addEventListener('click', () => document.getElementById('musicFile').click());
+    document.getElementById('musicFile').addEventListener('change', e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) saveMusicFile(file); });
+    document.getElementById('musicToggle').addEventListener('click', toggleMusic);
+    document.getElementById('musicClear').addEventListener('click', clearSavedMusic);
+    document.getElementById('musicDrop').addEventListener('dragover', e => { e.preventDefault(); e.currentTarget.classList.add('dragging'); });
+    document.getElementById('musicDrop').addEventListener('dragleave', e => e.currentTarget.classList.remove('dragging'));
+    document.getElementById('musicDrop').addEventListener('drop', e => { e.preventDefault(); e.currentTarget.classList.remove('dragging'); const file = [...(e.dataTransfer?.files || [])].find(item => item.type.startsWith('audio/')); if (file) saveMusicFile(file); else toast('Перетащи аудиофайл'); });
+    document.querySelectorAll('[data-mobile-tab]').forEach(tab => tab.addEventListener('click', () => { const target = tab.dataset.mobileTab; document.querySelectorAll('[data-mobile-tab]').forEach(item => item.classList.toggle('active', item === tab)); document.querySelectorAll('[data-mobile-view]').forEach(view => view.classList.toggle('active', view.dataset.mobileView === target)); if (target === 'chat') loadFriends(); }));
+    function applyTheme(theme) { document.body.classList.remove('theme-light','theme-prism'); if (theme === 'light') document.body.classList.add('theme-light'); if (theme === 'prism') document.body.classList.add('theme-prism'); }
+    let friends = [];
+    let selectedFriendId = '';
+    let chatCache = [];
+    let chatPoll = null;
+    let chatErrorShown = false;
+    async function loadFriends() { if (!activeProfileId) return; try { friends = await api(`/friends/${activeProfileId}`); renderFriends(); if (selectedFriendId && friends.some(friend => friend.id === selectedFriendId)) await loadChatMessages(); else if (!friends.length) { selectedFriendId = ''; document.getElementById('chatMessages').innerHTML = '<div class="chat-empty">Добавь друга по имени или коду, чтобы начать общение.</div>'; } if (!chatPoll) chatPoll = setInterval(() => { if (selectedFriendId && document.visibilityState === 'visible') loadChatMessages(); }, 2500); chatErrorShown = false; } catch (error) { if (!chatErrorShown) toast(error.message); chatErrorShown = true; } }
+    function renderFriends() { document.getElementById('friendList').innerHTML = friends.length ? friends.map(friend => `<button class="chat-friend ${friend.id === selectedFriendId ? 'active' : ''}" data-friend="${friend.id}">${escapeHtml(friend.name)}</button>`).join('') : '<span class="chat-empty">Пока нет друзей</span>'; document.querySelectorAll('[data-friend]').forEach(button => button.addEventListener('click', () => selectFriend(button.dataset.friend))); }
+    async function selectFriend(friendId) { selectedFriendId = friendId; chatCache = []; chatErrorShown = false; renderFriends(); await loadChatMessages(); }
+    async function loadChatMessages() { if (!activeProfileId || !selectedFriendId) return; try { const since = chatCache.length ? chatCache[chatCache.length - 1].id : 0; const messages = await api(`/chats/${activeProfileId}/${selectedFriendId}?since=${since}`); chatCache = (since ? [...chatCache, ...messages] : messages).slice(-50); const container = document.getElementById('chatMessages'); container.innerHTML = chatCache.length ? chatCache.map(message => `<div class="chat-message ${message.senderId === activeProfileId ? 'mine' : ''}"><small>${message.senderId === activeProfileId ? 'Вы' : escapeHtml(friends.find(friend => friend.id === message.senderId)?.name || 'Друг')} · ${new Date(message.createdAt).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}</small>${message.text ? `<div>${escapeHtml(message.text)}</div>` : ''}${message.image ? `<img src="${message.image}" alt="Фото от друга" loading="lazy">` : ''}</div>`).join('') : '<div class="chat-empty">Пока нет сообщений. Напиши первым!</div>'; container.scrollTop = container.scrollHeight; } catch (error) { if (!chatErrorShown) toast(error.message); chatErrorShown = true; } }
+    async function addFriendFromInput() { const input = document.getElementById('friendSearch'); if (!profile()) return toast('Сначала создайте профиль'); try { const friend = await api('/friends', { method:'POST', body:JSON.stringify({ playerId:activeProfileId, query:input.value }) }); input.value = ''; selectedFriendId = friend.id; chatCache = []; await loadFriends(); toast(`${friend.name} добавлен в друзья`); } catch (error) { toast(error.message); } }
+    async function sendChatPayload(text, image = null) { if (!selectedFriendId) return toast('Сначала выбери друга'); try { await api(`/chats/${activeProfileId}/${selectedFriendId}`, { method:'POST', body:JSON.stringify({ text, image }) }); await loadChatMessages(); } catch (error) { toast(error.message); } }
+    async function sendChatFromInput() { const input = document.getElementById('chatInput'); const text = input.value.trim(); if (!text) return; input.value = ''; await sendChatPayload(text); }
+    function sendChatImage(file) { const input = document.getElementById('chatImageInput'); if (file.size > 1_000_000) return toast('Фото слишком большое — максимум 1 МБ'); if (!['image/png','image/jpeg','image/gif','image/webp'].includes(file.type)) return toast('Поддерживаются PNG, JPEG, GIF и WebP'); const reader = new FileReader(); reader.onload = () => sendChatPayload(document.getElementById('chatInput').value.trim(), reader.result); reader.onerror = () => toast('Не удалось прочитать фото'); reader.readAsDataURL(file); }
+    async function sendLobbyEmote(emote) { if (!activeLobby) return toast('Сначала зайди в арену'); try { activeLobby = await api(`/lobbies/${activeLobby.code}/emote`, { method:'POST', body:JSON.stringify({ playerId:activeProfileId, emote }) }); renderLobby(activeLobby); } catch (error) { toast(error.message); } }
+    async function inviteFriendToArena() { if (!selectedFriendId) return toast('Сначала выбери друга в чате'); if (!profile()) return toast('Сначала создай профиль'); try { activeLobby = await lobbyRequest('/lobbies','POST',{ playerId:activeProfileId, name:profile().name }); lobbyMatchStarted = false; lastLobbyEmoteId = ''; renderLobby(activeLobby); openLobbyModal(); startLobbyPolling(); await sendChatPayload(`Заходи на арену! Код: ${activeLobby.code}`); toast(`Приглашение отправлено ${friends.find(friend => friend.id === selectedFriendId)?.name || 'другу'}`); } catch (error) { toast(error.message); } }
+    document.getElementById('arenaInviteBtn').addEventListener('click', inviteFriendToArena);
+    let musicObjectUrl = '';
+    function openMusicDb() { return new Promise((resolve,reject) => { const request = indexedDB.open('neonSnakeMedia',1); request.onupgradeneeded = () => request.result.createObjectStore('music'); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error || new Error('Не удалось открыть хранилище музыки')); }); }
+    async function storeMusic(record) { const db = await openMusicDb(); return new Promise((resolve,reject) => { const transaction = db.transaction('music','readwrite'); transaction.objectStore('music').put(record,'track'); transaction.oncomplete = () => { db.close(); resolve(); }; transaction.onerror = () => { db.close(); reject(transaction.error || new Error('Не удалось сохранить музыку')); }; }); }
+    async function readMusic() { const db = await openMusicDb(); return new Promise((resolve,reject) => { const request = db.transaction('music','readonly').objectStore('music').get('track'); request.onsuccess = () => { db.close(); resolve(request.result || null); }; request.onerror = () => { db.close(); reject(request.error || new Error('Не удалось загрузить музыку')); }; }); }
+    async function loadSavedMusic() { try { const saved = await readMusic(); if (saved) setMusicTrack(saved); } catch (error) { toast(error.message); } }
+    function setMusicTrack(track) { if (musicObjectUrl) URL.revokeObjectURL(musicObjectUrl); musicObjectUrl = URL.createObjectURL(track.blob); const audio = document.getElementById('musicAudio'); audio.src = musicObjectUrl; document.getElementById('musicName').textContent = track.name; document.getElementById('musicToggle').disabled = false; document.getElementById('musicClear').disabled = false; }
+    async function saveMusicFile(file) { if (!file.type.startsWith('audio/')) return toast('Выбери аудиофайл'); if (file.size > 20_000_000) return toast('Музыка должна быть меньше 20 МБ'); try { const track = { name:file.name.slice(0,80), blob:file }; await storeMusic(track); setMusicTrack(track); toast('Музыка сохранена на этом устройстве'); } catch (error) { toast(error.message); } }
+    async function toggleMusic() { const audio = document.getElementById('musicAudio'); if (audio.paused) { try { await audio.play(); document.getElementById('musicToggle').textContent = 'Ⅱ Пауза'; } catch (error) { toast('Не удалось воспроизвести этот аудиофайл'); } } else { audio.pause(); document.getElementById('musicToggle').textContent = '▶ Включить'; } }
+    async function clearSavedMusic() { try { const db = await openMusicDb(); await new Promise((resolve,reject) => { const transaction = db.transaction('music','readwrite'); transaction.objectStore('music').delete('track'); transaction.oncomplete = resolve; transaction.onerror = () => reject(transaction.error || new Error('Не удалось удалить музыку')); }); db.close(); const audio = document.getElementById('musicAudio'); audio.pause(); audio.removeAttribute('src'); if (musicObjectUrl) URL.revokeObjectURL(musicObjectUrl); musicObjectUrl = ''; document.getElementById('musicName').textContent = 'НЕ ВЫБРАНА'; document.getElementById('musicToggle').disabled = true; document.getElementById('musicToggle').textContent = '▶ Включить'; document.getElementById('musicClear').disabled = true; } catch (error) { toast(error.message); } }
+    document.getElementById('musicAudio').addEventListener('play', () => { document.getElementById('musicToggle').textContent = 'Ⅱ Пауза'; });
+    document.getElementById('musicAudio').addEventListener('pause', () => { document.getElementById('musicToggle').textContent = '▶ Включить'; });
+    const avatarEmojis = ['🐍','🦊','🐉','👾','🤖','🐺','🦅','🐙','🦄','🔥','⚡','🌙','🐱','🐸','🐼','🐵','🦋','🐢','🐬','🦈','🦖','👻','💎','🌈','🍀','🎮','🚀','⭐','🎧','🌸','🧊','🍉','🦜','🐝','🐻','🦉'];
+    const avatarColors = ['#c4f45b', '#58ddda', '#ffae63', '#ff6f7e', '#edf3ff', '#f5d06f', '#b78bff', '#ff8ad4'];
+    function renderAvatar(el, p) { el.classList.toggle('has-img', Boolean(p.avatarImg)); if (p.avatarImg) { el.style.backgroundImage = `url("${p.avatarImg}")`; el.style.backgroundColor = '#171c26'; el.textContent = ''; } else { el.style.backgroundImage = ''; el.style.backgroundColor = p.avatarColor || '#c4f45b'; el.textContent = p.avatarEmoji || p.name.slice(0, 1).toUpperCase(); } }
+    function openCustomModal() { if (!profile()) return toast('Сначала создайте профиль'); renderCustomModal(); document.getElementById('customModal').classList.remove('hidden-ui'); }
+    function renderCustomModal() { const p = profile(); if (!p) return;
+      document.getElementById('emojiGrid').innerHTML = avatarEmojis.map(e => `<button class="emoji-btn ${p.avatarEmoji === e ? 'active' : ''}" data-emoji="${e}">${e}</button>`).join('');
+      document.querySelectorAll('[data-emoji]').forEach(btn => btn.addEventListener('click', () => { p.avatarEmoji = btn.dataset.emoji; save(); renderAll(); renderCustomModal(); }));
+      document.getElementById('avatarSwatches').innerHTML = avatarColors.map(c => `<button class="swatch ${p.avatarColor === c ? 'active' : ''}" data-color="${c}" style="background:${c}" aria-label="Цвет ${c}"></button>`).join('');
+      document.querySelectorAll('[data-color]').forEach(btn => btn.addEventListener('click', () => { p.avatarColor = btn.dataset.color; save(); renderAll(); renderCustomModal(); }));
+      const colorPrice = document.getElementById('customColorPrice'); colorPrice.textContent = p.customUnlocked ? 'КУПЛЕНО' : '200 ◈'; colorPrice.className = p.customUnlocked ? 'owned-tag' : 'price-tag';
+      const colorRow = document.getElementById('customColorRow');
+      if (p.customUnlocked) { colorRow.innerHTML = `<input type="color" id="customColorInput" value="${p.customColor || '#8dff5b'}" aria-label="Первый цвет градиента"><input type="color" id="customGradientInput" value="${p.customGradient || '#58ddda'}" aria-label="Второй цвет градиента"><button class="primary-btn" id="applyCustomColor" style="padding:9px 13px">Применить</button><small style="color:var(--muted);font-size:9px">Выбери два цвета для своего градиента</small>`; document.getElementById('applyCustomColor').addEventListener('click', () => { p.customColor = document.getElementById('customColorInput').value; p.customGradient = document.getElementById('customGradientInput').value; p.skin = 'custom'; save(); renderAll(); toast('Свой градиент применён'); }); }
+      else { colorRow.innerHTML = `<button class="primary-btn" id="buyCustomColor" style="padding:9px 13px">Купить за 200 ◈</button><small style="color:var(--muted);font-size:9px">Разблокирует выбор любого цвета змейки</small>`; document.getElementById('buyCustomColor').addEventListener('click', () => { if (p.coins < 200) return toast(`Нужно ещё ${200 - p.coins} ◈`); p.coins -= 200; p.customUnlocked = true; save(); renderAll(); renderCustomModal(); toast('Свой цвет змейки разблокирован'); }); }
+      const imgPrice = document.getElementById('avatarImgPrice'); imgPrice.textContent = 'БЕСПЛАТНО'; imgPrice.className = 'owned-tag'; p.avatarImageUnlocked = true;
+      const imgRow = document.getElementById('avatarImgRow');
+      imgRow.innerHTML = `<div class="avatar-preview" id="avatarPreview"></div><button class="ghost-btn" id="pickAvatarImg" style="padding:8px 11px;font-size:10px">Выбрать фото / GIF</button>${p.avatarImg ? '<button class="ghost-btn" id="clearAvatarImg" style="padding:8px 11px;font-size:10px">Убрать</button>' : ''}`;
+      renderAvatar(document.getElementById('avatarPreview'), p);
+      document.getElementById('pickAvatarImg').addEventListener('click', () => document.getElementById('avatarFileInput').click());
+      const clearBtn = document.getElementById('clearAvatarImg');
+      if (clearBtn) clearBtn.addEventListener('click', () => { p.avatarImg = null; save(); renderAll(); renderCustomModal(); });
+    }
+    document.getElementById('customizeBtn').addEventListener('click', openCustomModal);
+    document.getElementById('closeCustomBtn').addEventListener('click', () => document.getElementById('customModal').classList.add('hidden-ui'));
+    document.getElementById('avatarFileInput').addEventListener('change', e => { const file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return; if (file.size > 1000000) return toast('Файл слишком большой — максимум 1 МБ'); if (!['image/png','image/jpeg','image/gif','image/webp'].includes(file.type)) return toast('Поддерживаются PNG, JPEG, GIF и WebP'); const reader = new FileReader(); reader.onload = () => { const p = profile(); if (!p) return; p.avatarImageUnlocked = true; p.avatarImg = reader.result; save(); renderAll(); renderCustomModal(); toast('Аватар обновлён и сохранён'); }; reader.onerror = () => toast('Не удалось прочитать изображение'); reader.readAsDataURL(file); });
+    document.getElementById('chatImageInput').addEventListener('change', e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) sendChatImage(file); });
+    if (location.protocol === 'file:') { document.getElementById('serverRow').classList.remove('hidden-ui'); document.getElementById('serverHint').classList.remove('hidden-ui'); document.getElementById('serverUrlInput').value = localStorage.getItem('neonSnakeServerUrl') || ''; }
+    document.getElementById('saveServerBtn').addEventListener('click', () => { const value = document.getElementById('serverUrlInput').value.trim(); localStorage.setItem('neonSnakeServerUrl', value); apiBase = computeApiBase(); loadPlayers(); toast(value ? 'Адрес сервера сохранён' : 'Адрес сервера очищен'); });
+    async function createProfile() { const input = document.getElementById('profileInput'); const name = input.value.trim(); if (!name) return input.focus(); try { const p = await api('/players', { method: 'POST', body: JSON.stringify({ name }) }); profiles[p.id] = p; activeProfileId = p.id; localStorage.setItem(activeProfileKey, activeProfileId); closeProfileModal(); input.value = ''; renderAll(); applyTheme(p.theme || 'dark'); document.getElementById('friendCodeLabel').textContent = `КОД: ${p.id.slice(0,8).toUpperCase()}`; await loadFriends(); drawIdle(); toast(`Профиль ${name} создан на сервере`); } catch (error) { toast(error.message); } }
+  </script>
+</body>
+</html>

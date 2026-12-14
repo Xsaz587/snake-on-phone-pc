@@ -1,0 +1,8 @@
+__pycache__/
+build/
+dist/
+android-tools/
+android/app/build/
+android/.gradle/
+ngrok.exe
+NEON-SNAKE.apk

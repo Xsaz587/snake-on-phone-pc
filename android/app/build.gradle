@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' }
+
+android { namespace 'com.neonsnake.game'; compileSdk 35
+    defaultConfig { applicationId 'com.neonsnake.game'; minSdk 23; targetSdk 35; versionCode 1; versionName '1.0' }
+}
+
+tasks.register('copyGameFiles', Copy) {
+    from('../../index.html')
+    into('src/main/assets')
+}
+
+tasks.register('copyAdVideo', Copy) {
+    from('../../') {
+        include 'ads*.mp4'
+    }
+    into('src/main/assets')
+}
+
+tasks.register('copyControlImages', Copy) {
+    from('../../controls')
+    into('src/main/assets/controls')
+}
+
+tasks.register('copyGameIcon', Copy) {
+    from('../../android-icon.png')
+    into('src/main/res/drawable')
+    rename { 'icon.png' }
+    doFirst { delete('src/main/res/drawable/icon.png', 'src/main/res/drawable/android-icon.png') }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn('copyGameFiles', 'copyGameIcon', 'copyAdVideo', 'copyControlImages')
+}
