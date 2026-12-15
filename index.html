@@ -2,8 +2,13 @@
 <html lang="ru">
 <head>
   <meta name="app-version" content="1.1.7">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0b0f14">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>NEON//SNAKE</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
@@ -448,9 +453,70 @@
     @media(max-width:760px){.dpad.joy-mode{min-height:164px;gap:16px}.joy-ring{width:132px;height:132px}.joy-knob{width:66px;height:66px}}
     @media(prefers-reduced-motion:reduce){.mtoast,.mtoast *,.joy-knob{transition:none!important;animation:none!important}}
 
+  
+    /* ===== Выбор игры, игровой экран, настройки, стекло ===== */
+    .bgfx { position:fixed; inset:-12%; z-index:-1; pointer-events:none; overflow:hidden; opacity:.4; }
+    .bgfx i { position:absolute; width:55vmax; height:55vmax; border-radius:50%; filter:blur(60px); }
+    .bgfx i:nth-child(1) { left:-10%; top:-5%; background:radial-gradient(circle,var(--lime),transparent 65%); translate:calc(var(--gx,0)*-40px) calc(var(--gy,0)*-40px); }
+    .bgfx i:nth-child(2) { right:-15%; bottom:-10%; background:radial-gradient(circle,var(--cyan),transparent 65%); translate:calc(var(--gx,0)*-70px) calc(var(--gy,0)*-70px); }
+    .bgfx i:nth-child(3) { left:25%; top:30%; background:radial-gradient(circle,#b46bff,transparent 65%); opacity:.6; translate:calc(var(--gx,0)*-20px) calc(var(--gy,0)*-20px); }
+    body.glass .bgfx { opacity:.9; }
+    .board-wrap > *:not(#gamePicker) { display:none !important; }
+    #gamePicker { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; min-height:calc(100vh - 190px); min-height:calc(100dvh - 190px); perspective:800px; }
+    .pk-stage { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; }
+    .pk-arrow { width:44px; height:70px; border:0; background:transparent; color:var(--text); font-size:44px; opacity:.7; }
+    .pk-card { width:min(62vw,280px); aspect-ratio:3/4; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:18px; border-radius:22px; background:var(--panel); border:1px solid var(--line); will-change:transform; filter:drop-shadow(0 0 calc(var(--beat,0)*34px) var(--lime)); }
+    .pk-logo svg { display:block; width:150px; height:150px; filter:drop-shadow(0 8px 14px rgba(0,0,0,.25)); }
+    .pk-name { font:800 20px 'Space Grotesk',sans-serif; letter-spacing:.08em; }
+    .pk-sub { font:11px 'DM Mono',monospace; color:var(--muted); text-align:center; }
+    .pk-card.swap { animation:pkSwap .3s ease; }
+    @keyframes pkSwap { from { opacity:0; } to { opacity:1; } }
+    .pk-dots { display:flex; gap:6px; } .pk-dots i { width:7px; height:7px; border-radius:50%; background:var(--line); } .pk-dots i.on { background:var(--text); }
+    #avatar { transform:scale(calc(1 + var(--beat,0)*.14)); filter:drop-shadow(0 0 calc(var(--beat,0)*14px) var(--lime)); }
+    #playScreen { position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; background:var(--bg); padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); touch-action:none; overscroll-behavior:none; }
+    #playScreen[hidden] { display:none; }
+    #playHud { display:flex; align-items:center; justify-content:space-between; padding:8px 12px; font:12px 'DM Mono',monospace; color:var(--text); }
+    #playHud button { padding:7px 12px; border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:8px; font:12px 'DM Mono',monospace; }
+    body.mode-tetris #playHud .hs { visibility:hidden; }
+    #playSlot { flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:0 8px; }
+    #playSlot #gameArea { flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; padding:6px; }
+    #playSlot #game { width:min(100%,calc(100vh - 300px)); width:min(100%,calc(100dvh - 300px)); height:auto; aspect-ratio:1; }
+    #playSlot #tetris { height:calc(100vh - 290px); height:calc(100dvh - 290px); width:auto; max-width:100%; }
+    #playSlot #gameControls { flex:none; margin:0 0 10px; }
+    body.fs-play { overflow:hidden; }
+    body.fs-play .shell { visibility:hidden; }
+    #settings { position:fixed; inset:0; z-index:28; display:none; overflow-y:auto; background:var(--bg); padding:calc(env(safe-area-inset-top) + 12px) 16px 48px; }
+    #settings.open { display:block; }
+    #settings header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; font:800 18px 'Space Grotesk',sans-serif; color:var(--text); }
+    #settings .custom-section { margin:0 0 16px; }
+    .set-note { margin-top:6px; font:10px 'DM Mono',monospace; color:var(--muted); }
+    #foodPicker button { font-size:20px; padding:6px 10px; }
+    /* стекло (эксперимент): прозрачное стекло с бликами, без размытия */
+    body.glass .panel, body.glass .modal, body.glass .stat, body.glass .skin, body.glass .player-card, body.glass .mobile-tabs, body.glass .pk-card, body.glass .custom-section, body.glass #settings header, body.glass .dpad-btn, body.glass .mode-switch button, body.glass .primary-btn, body.glass .ghost-btn, body.glass .custom-btn, body.glass .tg-link { background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.05)) !important; border:1px solid rgba(255,255,255,.4) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(255,255,255,.12),inset 1px 0 0 rgba(255,255,255,.25),0 10px 28px rgba(0,0,0,.18) !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+    body.glass #settings, body.glass #playScreen { background:transparent; }
+    body.glass .mtoast { background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,.08)) !important; border:1px solid rgba(255,255,255,.5) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(255,255,255,.15),0 8px 24px rgba(0,0,0,.25) !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+    body.glass .mtoast .mt-title, body.glass .mtoast .mt-mini-title, body.glass .mtoast .mt-sub { color:var(--text) !important; }
+    body.glass .mtoast .mt-ctl button { background:rgba(255,255,255,.28) !important; color:var(--text) !important; }
+    body.glass .mtoast:not(.open) { opacity:.55 !important; }
+  
+    /* правки по итогам проверки */
+    #pkPlay { color:var(--bg) !important; min-width:140px; }
+    body.glass #pkPlay { color:var(--text) !important; }
+    .mobile-tabs { grid-template-columns:repeat(5,minmax(0,1fr)) !important; }
+    .mobile-tab { min-width:0; flex:1 1 0; font-size:10px; }
+  
+    /* ===== Карусель игр как на PS5 ===== */
+    .pk-stage { position:relative; display:flex; justify-content:center; width:100%; perspective:900px; }
+    .pk-track { position:relative; width:min(62vw,280px); aspect-ratio:3/4; transform-style:preserve-3d; }
+    .pk-item { position:absolute; inset:0; transform-style:preserve-3d; will-change:transform; transition:transform .65s cubic-bezier(.22,1,.36,1), opacity .5s ease; }
+    .pk-item .pk-card { width:100%; height:100%; aspect-ratio:auto; }
+    .pk-item:not(.front) .pk-card { filter:none; }
+    .pk-arrow { position:absolute; top:50%; margin-top:-35px; z-index:6; }
+    #pkPrev { left:0; } #pkNext { right:0; }
   </style>
 </head>
 <body>
+  <div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
   <div id="splash"><div class="snow"></div><div class="sp-ny"><i class="fw fw1" style="left:18%;top:22%"></i><i class="fw fw2" style="left:80%;top:30%;animation-delay:.9s"></i><i class="fw fw3" style="left:50%;top:12%;animation-delay:1.6s"></i><div class="sp-in"><div class="ny-year"><span>2</span><span>0</span><span>2</span><span>7</span></div><div class="splash-greet">С НОВЫМ ГОДОМ!</div><div class="splash-title">NEON//SNAKE</div><div class="splash-sub">ЗАГРУЗКА НОВОГОДНЕГО СЕКТОРА...</div><div class="ny-count" id="nyCount"></div><div class="ny-load"><i style="animation-delay:0.00s"></i><i style="animation-delay:0.12s"></i><i style="animation-delay:0.24s"></i><i style="animation-delay:0.36s"></i><i style="animation-delay:0.48s"></i><i style="animation-delay:0.60s"></i><i style="animation-delay:0.72s"></i><i style="animation-delay:0.84s"></i><i style="animation-delay:0.96s"></i><i style="animation-delay:1.08s"></i></div></div></div><div class="sp-hw"><div class="hw-moon"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="moonG" cx="38%" cy="35%" r="78%"><stop offset="0" stop-color="#fffbe8"/><stop offset=".55" stop-color="#f3e2b0"/><stop offset="1" stop-color="#c7b080"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#moonG)"/><circle cx="34" cy="36" r="9" fill="#bfa978" opacity=".5"/><circle cx="35" cy="37.2" r="7.0" fill="#9d8858" opacity=".35"/><circle cx="63" cy="27" r="6" fill="#bfa978" opacity=".5"/><circle cx="64" cy="28.2" r="4.7" fill="#9d8858" opacity=".35"/><circle cx="67" cy="59" r="11" fill="#bfa978" opacity=".5"/><circle cx="68" cy="60.2" r="8.6" fill="#9d8858" opacity=".35"/><circle cx="40" cy="69" r="7" fill="#bfa978" opacity=".5"/><circle cx="41" cy="70.2" r="5.5" fill="#9d8858" opacity=".35"/><circle cx="23" cy="57" r="4" fill="#bfa978" opacity=".5"/><circle cx="24" cy="58.2" r="3.1" fill="#9d8858" opacity=".35"/><circle cx="55" cy="82" r="4" fill="#bfa978" opacity=".5"/><circle cx="56" cy="83.2" r="3.1" fill="#9d8858" opacity=".35"/><circle cx="78" cy="38" r="3.5" fill="#bfa978" opacity=".5"/><circle cx="79" cy="39.2" r="2.7" fill="#9d8858" opacity=".35"/><circle cx="48" cy="16" r="3" fill="#bfa978" opacity=".5"/><circle cx="49" cy="17.2" r="2.3" fill="#9d8858" opacity=".35"/><circle cx="50" cy="50" r="48" fill="none" stroke="#a8946a" stroke-width="1.5" opacity=".4"/></svg></div><div class="hw-fog f3"></div><div class="hw-fog f2"></div><div class="hw-fog f1"></div><div class="hw-bat" style="top:14%;animation-duration:7s;animation-delay:0s"><svg viewBox="0 0 40 20" aria-hidden="true"><path d="M20 10C16 2 8 0 0 4C4 6 5 9 7 12C10 9 13 9 15 13C17 11 19 11 20 14C21 11 23 11 25 13C27 9 30 9 33 12C35 9 36 6 40 4C32 0 24 2 20 10Z" fill="#0a0410"/></svg></div><div class="hw-bat" style="top:27%;animation-duration:9s;animation-delay:2.5s"><svg viewBox="0 0 40 20" aria-hidden="true"><path d="M20 10C16 2 8 0 0 4C4 6 5 9 7 12C10 9 13 9 15 13C17 11 19 11 20 14C21 11 23 11 25 13C27 9 30 9 33 12C35 9 36 6 40 4C32 0 24 2 20 10Z" fill="#0a0410"/></svg></div><div class="hw-bat" style="top:40%;animation-duration:11s;animation-delay:4.5s"><svg viewBox="0 0 40 20" aria-hidden="true"><path d="M20 10C16 2 8 0 0 4C4 6 5 9 7 12C10 9 13 9 15 13C17 11 19 11 20 14C21 11 23 11 25 13C27 9 30 9 33 12C35 9 36 6 40 4C32 0 24 2 20 10Z" fill="#0a0410"/></svg></div><div class="sp-in"><svg class="hw-pumpkin" viewBox="0 0 120 104" aria-hidden="true"><ellipse cx="60" cy="60" rx="46" ry="36" fill="#ff7a1a"/><ellipse cx="34" cy="60" rx="24" ry="34" fill="#ff8f2e"/><ellipse cx="86" cy="60" rx="24" ry="34" fill="#ff8f2e"/><ellipse cx="60" cy="60" rx="20" ry="36" fill="#ff9a3c"/><path d="M56 24Q58 8 72 6Q67 17 65 26Z" fill="#4a7a2a"/><g class="hw-face" fill="#ffe27a"><path d="M33 50L49 50L41 36Z"/><path d="M71 50L87 50L79 36Z"/><path d="M56 60L64 60L60 53Z"/><path d="M31 68L43 79L52 70L60 81L68 70L77 79L89 68Q60 96 31 68Z"/></g></svg><div class="hw-title">HAPPY HALLOWEEN</div><div class="splash-title">NEON//SNAKE</div><div class="splash-sub">ЗАГРУЗКА СТРАШНОГО СЕКТОРА...</div><div class="ny-count" id="hwCount"></div><div class="ny-load hw-load"><i style="animation-delay:0.00s"></i><i style="animation-delay:0.12s"></i><i style="animation-delay:0.24s"></i><i style="animation-delay:0.36s"></i><i style="animation-delay:0.48s"></i><i style="animation-delay:0.60s"></i><i style="animation-delay:0.72s"></i><i style="animation-delay:0.84s"></i><i style="animation-delay:0.96s"></i><i style="animation-delay:1.08s"></i></div></div></div><div class="sp-off"><div class="sp-in"><div class="splash-title" style="font-size:20px">NEON//SNAKE</div><div class="splash-sub">ЗАГРУЗКА СЕКТОРА...</div><div class="ny-load"><i style="animation-delay:0.00s"></i><i style="animation-delay:0.12s"></i><i style="animation-delay:0.24s"></i><i style="animation-delay:0.36s"></i><i style="animation-delay:0.48s"></i><i style="animation-delay:0.60s"></i><i style="animation-delay:0.72s"></i><i style="animation-delay:0.84s"></i><i style="animation-delay:0.96s"></i><i style="animation-delay:1.08s"></i></div></div></div></div>
   <script>(function(){var KEY="neonSeason";
 function auto(){var d=new Date(),m=d.getMonth(),n=d.getDate();if((m===9&&n>=10)||(m===10&&n<=3))return"hw";if(m===11||(m===0&&n<=14))return"ny";return"off";}
@@ -478,7 +544,7 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
       <button class="mobile-tab" data-mobile-tab="profile"><span class="mobile-tab-icon">◉</span>Профиль</button>
       <button class="mobile-tab" data-mobile-tab="inventory"><span class="mobile-tab-icon">◇</span>Скины</button>
       <button class="mobile-tab" data-mobile-tab="chat"><span class="mobile-tab-icon">✉</span>Друзья</button>
-    </nav>
+    <button class="mobile-tab" type="button" data-open-settings="1"><span class="mobile-tab-icon">⚙</span>Настройки</button></nav>
     <section class="dashboard">
       <aside class="panel side-panel left-panel mobile-view" data-mobile-view="profile">
         <div class="player-card"><div class="player-head"><div><h1 class="player-name" id="playerName">Player</h1><div class="player-level" id="playerLevel">LEVEL 01 · ROOKIE</div></div><div class="avatar" id="avatar">P</div></div><div class="xp-row"><span id="xpLabel">0 / 100 XP</span><span id="coinLabel">◈ 0</span></div><div class="wallet-detail" id="walletDetail">Забег <b>+0</b> · задания <b>+0</b> · реклама <b>+0</b></div><button class="wallet-ad" id="walletAdBtn">▶ Удвоить награды за рекламу</button><button class="custom-btn" id="customizeBtn">✦ Кастомизация профиля</button><div class="custom-section"><div class="custom-label">Тема</div><div class="theme-picker"><button data-theme-choice="dark">Тёмная</button><button data-theme-choice="light">Светлая</button><button data-theme-choice="prism">Переливы</button><button data-theme-choice="newyear">Новогодняя</button><button data-theme-choice="halloween">Хэллоуин</button></div></div><div class="custom-section"><div class="custom-label">Моя музыка</div><div class="music-drop" id="musicDrop">Перетащи сюда аудио или выбери файл</div><input type="file" id="musicFile" accept="audio/*" class="hidden-ui"><div class="music-player"><button class="ghost-btn" id="musicPick">Выбрать</button><button class="ghost-btn" id="musicToggle" disabled>▶ Включить</button><button class="ghost-btn" id="musicClear" disabled>Убрать</button><span id="musicName" class="eyebrow">НЕ ВЫБРАНА</span><audio id="musicAudio" loop></audio></div></div><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div></div>
@@ -487,7 +553,7 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
         <h2 class="side-title">Активные задания <span style="float:right;color:var(--cyan);font:10px 'DM Mono',monospace">3 / 100</span></h2>
         <div id="missions"></div>
       </aside>
-      <section class="board-wrap mobile-view active" data-mobile-view="game">
+      <section class="board-wrap mobile-view active" data-mobile-view="game"><div id="gamePicker"><div class="pk-stage"><button class="pk-arrow" id="pkPrev" type="button" aria-label="Назад">‹</button><div class="pk-track" id="pkTrack"></div><button class="pk-arrow" id="pkNext" type="button" aria-label="Вперёд">›</button></div><div class="pk-dots" id="pkDots"></div><button class="primary-btn" id="pkPlay" type="button">ИГРАТЬ</button></div>
         <div class="board-head"><div><div class="eyebrow">SECTOR 07 · SOLO RUN</div><h2 class="board-title">Охота за светом</h2><div class="board-copy">Собери энергию, разгонись и не врежься в собственный след.</div></div><div class="live-chip" id="statusChip">● READY</div></div>
         <div class="mode-switch"><button id="modeSnake" class="active">Змейка</button><button id="modeTetris">Тетрис</button></div>
         <div class="panel game-card" id="gameArea"><canvas id="tetris" width="300" height="600"></canvas><canvas id="game" width="720" height="720"></canvas><button class="game-stop-btn" id="stopBtn" aria-label="Остановить забег">■ Стоп</button><div class="game-emotes hidden-ui" id="gameEmotes"><button data-lobby-emote="😀" aria-label="Улыбка">😀</button><button data-lobby-emote="😂" aria-label="Смех">😂</button><button data-lobby-emote="❤️" aria-label="Сердце">❤️</button><button data-lobby-emote="🔥" aria-label="Огонь">🔥</button></div><div class="canvas-overlay"><div class="overlay-inner" id="overlay"><div class="overlay-kicker" id="overlayKicker">RUN INITIALIZED</div><h3 class="overlay-title" id="overlayTitle">Готовы?</h3><p class="overlay-text" id="overlayText">Нажми пробел или кнопку ниже, чтобы войти в сектор.</p><button class="primary-btn" id="startBtn" style="margin-top:17px; pointer-events:auto">Начать забег</button></div></div></div>
@@ -514,6 +580,7 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
   <div class="modal-backdrop hidden-ui" id="lobbyModal"><div class="modal"><div class="eyebrow">ARENA HUB · ONLINE LOBBY</div><h2 id="lobbyTitle">Создать арену</h2><p id="lobbyDescription">Пригласите друзей кодом. Матч начнётся только после готовности всех участников.</p><div id="lobbySetup"><div class="modal-row"><button class="primary-btn" id="createLobbyBtn">Создать арену</button><input class="input" id="lobbyCodeInput" maxlength="6" placeholder="КОД" style="text-transform:uppercase"><button class="ghost-btn" id="joinLobbyBtn">Войти</button></div><div class="server-row hidden-ui" id="serverRow"><input class="input" id="serverUrlInput" placeholder="IP ПК с server.py, напр. 192.168.1.50:8000" autocomplete="off"><button class="ghost-btn" id="saveServerBtn" title="Сохранить адрес сервера">✓</button></div><p class="server-hint hidden-ui" id="serverHint">Телефон и ПК должны быть в одной сети Wi-Fi. Узнать IP на ПК: ipconfig → IPv4. На ПК поле не нужно.</p></div><div id="lobbyRoom" class="hidden-ui"><div class="eyebrow" style="text-align:center">КОД ПРИГЛАШЕНИЯ</div><div class="lobby-code" id="lobbyCode">------</div><div class="lobby-note" id="lobbyStatus">Подключаем игроков...</div><div class="lobby-players" id="lobbyPlayers"></div><div class="lobby-emotes"><button class="quick-emote" data-lobby-emote="😀">😀</button><button class="quick-emote" data-lobby-emote="😂">😂</button><button class="quick-emote" data-lobby-emote="❤️">❤️</button><button class="quick-emote" data-lobby-emote="🔥">🔥</button><button class="quick-emote" data-lobby-emote="👏">👏</button><button class="quick-emote" data-lobby-emote="😮">😮</button></div><div class="lobby-actions"><button class="primary-btn" id="readyBtn">Готово</button><button class="primary-btn hidden-ui" id="startLobbyBtn">Начать матч</button><button class="ghost-btn" id="leaveLobbyBtn">Выйти из арены</button></div></div><button class="ghost-btn" id="closeLobbyBtn" style="margin-top:10px">Закрыть</button></div></div>
   <div class="modal-backdrop hidden-ui" id="customModal"><div class="modal"><div class="eyebrow">PROFILE STUDIO</div><h2>Кастомизация</h2><p>Эмодзи, цвет аватара и фото/GIF — бесплатно. Свой градиент змейки стоит 200 ◈ и сохраняется в профиле.</p><div class="custom-section"><div class="custom-label"><span>Эмодзи аватара</span><span class="owned-tag">FREE</span></div><div class="emoji-grid" id="emojiGrid"></div></div><div class="custom-section"><div class="custom-label"><span>Цвет аватара</span><span class="owned-tag">FREE</span></div><div class="swatch-grid" id="avatarSwatches"></div></div><div class="custom-section"><div class="custom-label"><span>Свой градиент змейки</span><span class="price-tag" id="customColorPrice">200 ◈</span></div><div class="color-row" id="customColorRow"></div></div><div class="custom-section"><div class="custom-label"><span>Фото / GIF аватара</span><span class="owned-tag" id="avatarImgPrice">БЕСПЛАТНО</span></div><div class="color-row" id="avatarImgRow"></div><input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/gif,image/webp" class="hidden-ui"></div><div class="custom-section"><div class="custom-label"><span>Кнопки управления</span><span class="owned-tag">FREE</span></div><div class="theme-picker" id="dpadStylePicker"><button data-dpad="circle">Классика</button><button data-dpad="ps5">PS5</button><button data-dpad="joy">Джойстик</button></div></div><div class="custom-section"><div class="custom-label"><span>Праздничная тема</span><span class="owned-tag">FREE</span></div><div class="theme-picker" id="seasonPicker"><button data-season="auto">Авто</button><button data-season="ny">Новый год</button><button data-season="hw">Хэллоуин</button><button data-season="off">Выкл</button></div></div><button class="ghost-btn" id="closeCustomBtn" style="margin-top:6px">Закрыть</button></div></div>
   <div class="modal-backdrop hidden-ui ad-modal" id="adModal"><div class="modal"><div class="eyebrow" id="adEyebrow">REWARD VIDEO</div><h2 id="adTitle">Увеличить награды?</h2><p id="adText">Посмотри видео до конца, чтобы получить бонус к валюте.</p><video id="adVideo" controls preload="auto" playsinline></video><button class="primary-btn" id="recoverConfirm" disabled>Досмотреть видео</button><button class="ghost-btn" id="adClose" style="margin-left:7px">Закрыть</button><div class="ad-limit-note" id="adLimitNote"></div></div></div>
+  <div id="playScreen" hidden><div id="playHud"><button type="button" id="playExit">‹ Назад</button><span class="hs">СЧЁТ <b id="hudScore">0</b></span></div><div id="playSlot"></div></div><div id="settings"><header><span>⚙ Настройки</span><button type="button" class="ghost-btn" id="settingsClose">Закрыть</button></header><div id="settingsBody"></div></div>
   <button class="mfab" id="mediaFab" hidden aria-label="Музыка">♪</button><div class="mtoast" id="mediaToast" role="button" aria-label="Музыкальный плеер"><div class="mt-ico" id="mtArtwork">♫</div><div class="mt-mini"><span class="mt-mini-title" id="mtMiniTitle">NEON PLAYER</span><span class="mt-eq"><i></i><i></i><i></i></span></div><div class="mt-body"><div class="mt-now">СЕЙЧАС ИГРАЕТ</div><div class="mt-title" id="mtTitle">—</div><div class="mt-sub" id="mtSub"></div><div class="mt-progress"><i id="mtProgress"></i></div><div class="mt-ctl"><button id="mtPrev" title="Предыдущий">⏮</button><button id="mtPlay" title="Играть / пауза">▶</button><button id="mtNext" title="Следующий">⏭</button><button id="mtLoop" title="Повтор"></button></div></div></div>
   <div class="toast" id="toast"></div>
   <script>
@@ -606,9 +673,9 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
     function updateStats() { document.getElementById('scoreValue').textContent = String(gameState.score).padStart(4, '0'); document.getElementById('lengthValue').textContent = String(gameState.snake.length).padStart(2, '0'); document.getElementById('multiplierValue').textContent = `x${(1 + gameState.eaten * .1).toFixed(1)}`; }
     function setOverlay(show, kicker = 'RUN INITIALIZED', text = 'Нажми пробел или кнопку ниже, чтобы войти в сектор.') { const overlay = document.getElementById('overlay'); overlay.classList.toggle('hidden', !show); document.getElementById('overlayKicker').textContent = kicker; document.getElementById('overlayTitle').textContent = show && kicker === 'RUN OVER' ? 'Сектор закрыт' : 'Готовы?'; document.getElementById('overlayText').textContent = text; document.getElementById('startBtn').textContent = show && kicker === 'RUN OVER' ? 'Новый забег' : 'Начать забег'; }
     function drawIdle() { resetGame(); draw(); }
-    function draw() { const size = canvas.width / gridSize; ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#11151d'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.strokeStyle = 'rgba(118,137,159,.07)'; ctx.lineWidth = 1; for (let i = 1; i < gridSize; i++) { ctx.beginPath(); ctx.moveTo(i * size, 0); ctx.lineTo(i * size, canvas.height); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * size); ctx.lineTo(canvas.width, i * size); ctx.stroke(); } if (gameState.food) { const pulse = 1 + Math.sin(Date.now() / 220 + gameState.food.pulse) * .08; const fx = gameState.food.x * size + size / 2, fy = gameState.food.y * size + size / 2; ctx.shadowBlur = 23; ctx.shadowColor = '#ffae63'; ctx.fillStyle = '#ffae63'; ctx.beginPath(); ctx.arc(fx, fy, size * .25 * pulse, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; } const selected = resolveSkin(profile()); gameState.snake.forEach((part, index) => { const pad = index === 0 ? 3 : 5; const x = part.x * size + pad, y = part.y * size + pad; const gradient = ctx.createLinearGradient(x, y, x + size, y + size); gradient.addColorStop(0, selected.color); gradient.addColorStop(1, index === 0 ? '#ffffff' : selected.glow); ctx.fillStyle = gradient; ctx.shadowBlur = index === 0 ? 16 : 7; ctx.shadowColor = selected.glow; roundRect(ctx, x, y, size - pad * 2, size - pad * 2, index === 0 ? 7 : 5); ctx.fill(); ctx.shadowBlur = 0; if (index === 0) { ctx.fillStyle = '#101319'; const eyeX = x + size * .3 + gameState.direction.x * 3, eyeY = y + size * .31 + gameState.direction.y * 3; ctx.beginPath(); ctx.arc(eyeX, eyeY, 2.2, 0, Math.PI * 2); ctx.fill(); } }); }
+    function draw() { const size = canvas.width / gridSize; ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#11151d'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.strokeStyle = 'rgba(118,137,159,.07)'; ctx.lineWidth = 1; for (let i = 1; i < gridSize; i++) { ctx.beginPath(); ctx.moveTo(i * size, 0); ctx.lineTo(i * size, canvas.height); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * size); ctx.lineTo(canvas.width, i * size); ctx.stroke(); } if (gameState.food) { const pulse = 1 + Math.sin(Date.now() / 220 + gameState.food.pulse) * .08; const fx = gameState.food.x * size + size / 2, fy = gameState.food.y * size + size / 2; ctx.shadowBlur = 14; ctx.shadowColor = '#ffae63'; ctx.font = Math.round(size * .78 * pulse) + 'px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(window.neonFood || '🍎', fx, fy + size * .04); ctx.shadowBlur = 0; } const selected = resolveSkin(profile()); gameState.snake.forEach((part, index) => { const pad = index === 0 ? 3 : 5; const x = part.x * size + pad, y = part.y * size + pad; const gradient = ctx.createLinearGradient(x, y, x + size, y + size); gradient.addColorStop(0, selected.color); gradient.addColorStop(1, index === 0 ? '#ffffff' : selected.glow); ctx.fillStyle = gradient; ctx.shadowBlur = index === 0 ? 16 : 7; ctx.shadowColor = selected.glow; roundRect(ctx, x, y, size - pad * 2, size - pad * 2, index === 0 ? 7 : 5); ctx.fill(); ctx.shadowBlur = 0; if (index === 0) { ctx.fillStyle = '#101319'; const eyeX = x + size * .3 + gameState.direction.x * 3, eyeY = y + size * .31 + gameState.direction.y * 3; ctx.beginPath(); ctx.arc(eyeX, eyeY, 2.2, 0, Math.PI * 2); ctx.fill(); } }); }
     function spawnEatBurst(cell) { for (let i = 0; i < 18; i++) { const angle = Math.random() * Math.PI * 2; const speed = .04 + Math.random() * .11; gameState.particles.push({ x: cell.x + .5, y: cell.y + .5, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, size: 2 + Math.random() * 4 }); } }
-    function draw() { const size = canvas.width / gridSize; ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#11151d'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.strokeStyle = 'rgba(118,137,159,.07)'; ctx.lineWidth = 1; for (let i = 1; i < gridSize; i++) { ctx.beginPath(); ctx.moveTo(i * size, 0); ctx.lineTo(i * size, canvas.height); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * size); ctx.lineTo(canvas.width, i * size); ctx.stroke(); } if (gameState.food) { const pulse = 1 + Math.sin(Date.now() / 220 + gameState.food.pulse) * .08; const fx = gameState.food.x * size + size / 2, fy = gameState.food.y * size + size / 2; ctx.shadowBlur = 28; ctx.shadowColor = '#ffae63'; ctx.fillStyle = '#ffae63'; ctx.beginPath(); ctx.arc(fx, fy, size * .25 * pulse, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; } gameState.particles = gameState.particles.filter(particle => particle.life > 0); gameState.particles.forEach(particle => { particle.x += particle.vx; particle.y += particle.vy; particle.life -= .045; const life = Math.max(0, particle.life); ctx.globalAlpha = life; ctx.fillStyle = '#ffdd8a'; ctx.shadowBlur = 18; ctx.shadowColor = '#ffae63'; ctx.beginPath(); ctx.arc(particle.x * size, particle.y * size, Math.max(.1, particle.size * life), 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; }); ctx.globalAlpha = 1; const selected = resolveSkin(profile()); gameState.snake.forEach((part, index) => { const visual = gameState.visualSnake[index] || (gameState.visualSnake[index] = { ...part }); visual.x += (part.x - visual.x) * .34; visual.y += (part.y - visual.y) * .34; const pad = index === 0 ? 3 : 5; const x = visual.x * size + pad, y = visual.y * size + pad; const gradient = ctx.createLinearGradient(x, y, x + size, y + size); gradient.addColorStop(0, selected.color); gradient.addColorStop(1, index === 0 ? '#ffffff' : selected.glow); ctx.fillStyle = gradient; ctx.shadowBlur = index === 0 ? 22 : 10; ctx.shadowColor = selected.glow; roundRect(ctx, x, y, size - pad * 2, size - pad * 2, index === 0 ? 7 : 5); ctx.fill(); ctx.shadowBlur = 0; if (index === 0) { ctx.fillStyle = '#101319'; const eyeX = x + size * .3 + gameState.direction.x * 3, eyeY = y + size * .31 + gameState.direction.y * 3; ctx.beginPath(); ctx.arc(eyeX, eyeY, 2.2, 0, Math.PI * 2); ctx.fill(); } }); }
+    function draw() { const size = canvas.width / gridSize; ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#11151d'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.strokeStyle = 'rgba(118,137,159,.07)'; ctx.lineWidth = 1; for (let i = 1; i < gridSize; i++) { ctx.beginPath(); ctx.moveTo(i * size, 0); ctx.lineTo(i * size, canvas.height); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * size); ctx.lineTo(canvas.width, i * size); ctx.stroke(); } if (gameState.food) { const pulse = 1 + Math.sin(Date.now() / 220 + gameState.food.pulse) * .08; const fx = gameState.food.x * size + size / 2, fy = gameState.food.y * size + size / 2; ctx.shadowBlur = 14; ctx.shadowColor = '#ffae63'; ctx.font = Math.round(size * .78 * pulse) + 'px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(window.neonFood || '🍎', fx, fy + size * .04); ctx.shadowBlur = 0; } gameState.particles = gameState.particles.filter(particle => particle.life > 0); gameState.particles.forEach(particle => { particle.x += particle.vx; particle.y += particle.vy; particle.life -= .045; const life = Math.max(0, particle.life); ctx.globalAlpha = life; ctx.fillStyle = '#ffdd8a'; ctx.shadowBlur = 18; ctx.shadowColor = '#ffae63'; ctx.beginPath(); ctx.arc(particle.x * size, particle.y * size, Math.max(.1, particle.size * life), 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; }); ctx.globalAlpha = 1; const selected = resolveSkin(profile()); gameState.snake.forEach((part, index) => { const visual = gameState.visualSnake[index] || (gameState.visualSnake[index] = { ...part }); visual.x += (part.x - visual.x) * .34; visual.y += (part.y - visual.y) * .34; const pad = index === 0 ? 3 : 5; const x = visual.x * size + pad, y = visual.y * size + pad; const gradient = ctx.createLinearGradient(x, y, x + size, y + size); gradient.addColorStop(0, selected.color); gradient.addColorStop(1, index === 0 ? '#ffffff' : selected.glow); ctx.fillStyle = gradient; ctx.shadowBlur = index === 0 ? 22 : 10; ctx.shadowColor = selected.glow; roundRect(ctx, x, y, size - pad * 2, size - pad * 2, index === 0 ? 7 : 5); ctx.fill(); ctx.shadowBlur = 0; if (index === 0) { ctx.fillStyle = '#101319'; const eyeX = x + size * .3 + gameState.direction.x * 3, eyeY = y + size * .31 + gameState.direction.y * 3; ctx.beginPath(); ctx.arc(eyeX, eyeY, 2.2, 0, Math.PI * 2); ctx.fill(); } }); }
     function roundRect(context, x, y, width, height, radius) { context.beginPath(); context.moveTo(x + radius, y); context.arcTo(x + width, y, x + width, y + height, radius); context.arcTo(x + width, y + height, x, y + height, radius); context.arcTo(x, y + height, x, y, radius); context.arcTo(x, y, x + width, y, radius); context.closePath(); }
     function setDirection(x, y) { if (x + gameState.next.x === 0 && y + gameState.next.y === 0) return; gameState.next = { x, y }; }
     document.addEventListener('keydown', e => { const map = { ArrowUp: [0,-1], KeyW: [0,-1], ArrowDown: [0,1], KeyS: [0,1], ArrowLeft: [-1,0], KeyA: [-1,0], ArrowRight: [1,0], KeyD: [1,0] }; if (map[e.code]) { e.preventDefault(); if (!gameState.running) startGame(); setDirection(...map[e.code]); return; } if (e.code === 'Space') { e.preventDefault(); if (!gameState.running) startGame(); else { gameState.paused = !gameState.paused; toast(gameState.paused ? 'Пауза' : 'Продолжаем'); } } });
@@ -974,6 +1041,114 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
       });
       txt.textContent = 'v' + cur;
       setTimeout(() => check(false), 4000);
+    })();
+
+    /* ===== Экран игры, выбор игры, настройки, гироскоп, бит, стекло, еда ===== */
+    (function () {
+      const $ = id => document.getElementById(id), body = document.body, root = document.documentElement;
+      const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+      const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+      window.neonFood = get('neonFoodEmoji', '🍎');
+      // ---------- настройки (всё из профиля переезжает сюда) ----------
+      const sb = $('settingsBody'), left = document.querySelector('aside.left-panel');
+      if (left) {
+        [...left.querySelectorAll('.custom-btn,.custom-section,.tg-link,.app-ver')].filter(n => !n.closest('.modal-backdrop,.modal')).forEach(n => sb.appendChild(n));
+        const b = document.createElement('button'); b.className = 'custom-btn'; b.type = 'button'; b.id = 'openSettings'; b.textContent = '⚙ Настройки';
+        const pc = left.querySelector('.player-card'); if (pc) pc.after(b); else left.prepend(b);
+      }
+      const section = (title, html) => { const d = document.createElement('div'); d.className = 'custom-section'; d.innerHTML = '<div class="custom-label">' + title + '</div>' + html; sb.appendChild(d); return d; };
+      const FOODS = ['🍎', '🍌', '🍒', '🍇', '🍉', '🍓', '🍕', '🍔', '🍪', '🍩', '🥕', '⭐'];
+      const food = section('Еда на арене', '<div class="theme-picker" id="foodPicker">' + FOODS.map(e => `<button type="button" data-food="${e}">${e}</button>`).join('') + '</div>');
+      section('Оформление', '<div class="theme-picker"><button type="button" data-tg="glass">Стекло (эксперимент)</button></div><div class="set-note">Прозрачное стекло для всего интерфейса и острова музыки.</div>');
+      section('Экран', '<div class="theme-picker"><button type="button" data-tg="fs">Полный экран</button><button type="button" data-tg="gyro">Наклон устройства</button></div><div class="set-note">Полный экран включается при первом касании. На iPhone добавь сайт на экран «Домой».</div>');
+      const keys = { glass: ['neonGlass', '0'], fs: ['neonFsAuto', '1'], gyro: ['neonGyro', '1'] };
+      const syncTg = () => { sb.querySelectorAll('[data-tg]').forEach(b => b.classList.toggle('active', get(...keys[b.dataset.tg]) === '1')); body.classList.toggle('glass', get('neonGlass', '0') === '1'); };
+      const syncFood = () => food.querySelectorAll('[data-food]').forEach(b => b.classList.toggle('active', b.dataset.food === window.neonFood));
+      sb.addEventListener('click', e => {
+        const t = e.target.closest('[data-tg]'), f = e.target.closest('[data-food]');
+        if (t) { const [k, d] = keys[t.dataset.tg]; put(k, get(k, d) === '1' ? '0' : '1'); syncTg(); if (t.dataset.tg === 'gyro') listen(); }
+        if (f) { window.neonFood = f.dataset.food; put('neonFoodEmoji', window.neonFood); syncFood(); renderGame(); toast('Еда: ' + window.neonFood); }
+      });
+      syncTg(); syncFood();
+      const sheet = $('settings'), openSet = () => { sheet.classList.add('open'); body.style.overflow = 'hidden'; }, closeSet = () => { sheet.classList.remove('open'); body.style.overflow = ''; };
+      document.addEventListener('click', e => { if (e.target.closest('[data-open-settings],#openSettings')) openSet(); });
+      $('settingsClose').onclick = closeSet;
+      // ---------- полный экран ----------
+      function goFs() {
+        if (get('neonFsAuto', '1') !== '1' || document.fullscreenElement || navigator.standalone) return;
+        try { const r = (root.requestFullscreen || root.webkitRequestFullscreen); if (r) { const p = r.call(root, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } } catch (e) {}
+        try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
+      }
+      let tried = false;
+      const firstGesture = () => { if (tried) return; tried = true; goFs(); askMotion(); };
+      ['click', 'touchend'].forEach(t => document.addEventListener(t, firstGesture, { capture: true }));
+      // ---------- наклон устройства ----------
+      const tilt = { x: 0, y: 0, tx: 0, ty: 0 }; let listening = false;
+      function listen() {
+        if (listening || get('neonGyro', '1') !== '1') return; listening = true;
+        addEventListener('deviceorientation', e => { if (e.gamma == null) return; tilt.ty = Math.max(-1, Math.min(1, e.gamma / 35)); tilt.tx = Math.max(-1, Math.min(1, ((e.beta || 0) - 55) / 35)); });
+      }
+      function askMotion() { const D = window.DeviceOrientationEvent; if (D && typeof D.requestPermission === 'function') D.requestPermission().then(r => { if (r === 'granted') listen(); }).catch(() => {}); else listen(); }
+      addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tilt.ty = (e.clientX / innerWidth - .5) * 2; tilt.tx = (e.clientY / innerHeight - .5) * 2; } });
+      listen();
+      // ---------- выбор игры ----------
+      const lgo = {
+        snake: () => `<svg viewBox="0 0 120 120"><path d="M18 96 H78 A17 17 0 0 0 78 62 H42 A17 17 0 0 1 42 28 H92" fill="none" stroke="var(--lime)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="96" cy="28" r="11" fill="var(--cyan)"/><circle cx="99" cy="25" r="2.6" fill="#111"/><text x="6" y="40" font-size="24">${window.neonFood}</text></svg>`,
+        tetris: () => '<svg viewBox="0 0 120 120"><g stroke-width="0"><rect x="30" y="14" width="18" height="18" rx="4" fill="#b46bff"/><rect x="50" y="14" width="18" height="18" rx="4" fill="#b46bff"/><rect x="70" y="14" width="18" height="18" rx="4" fill="#b46bff"/><rect x="50" y="34" width="18" height="18" rx="4" fill="#b46bff"/><rect x="10" y="58" width="18" height="18" rx="4" fill="var(--lime)"/><rect x="10" y="78" width="18" height="18" rx="4" fill="var(--lime)"/><rect x="30" y="78" width="18" height="18" rx="4" fill="var(--lime)"/><rect x="50" y="78" width="18" height="18" rx="4" fill="var(--lime)"/><rect x="74" y="58" width="18" height="18" rx="4" fill="#ffd84d"/><rect x="94" y="58" width="18" height="18" rx="4" fill="#ffd84d"/><rect x="74" y="78" width="18" height="18" rx="4" fill="#ffd84d"/><rect x="94" y="78" width="18" height="18" rx="4" fill="#ffd84d"/></g></svg>'
+      };
+      const games = [{ id: 'snake', name: 'NEON//SNAKE', sub: 'Собери энергию, не врежься в свой след', btn: 'modeSnake' }, { id: 'tetris', name: 'TETRIS', sub: 'Собирай линии, не дай полю заполниться', btn: 'modeTetris' }];
+      let cur = Math.min(games.length - 1, Number(get('neonLastGame', 0)) || 0);
+      const track = $('pkTrack'), items = []; let side2 = 1;
+      games.forEach(g => { const it = document.createElement('div'); it.className = 'pk-item'; it.innerHTML = '<div class="pk-card"><div class="pk-logo"></div><div class="pk-name"></div><div class="pk-sub"></div></div>'; track.appendChild(it); items.push(it); });
+      const offsetOf = i => { const n = games.length, d = ((i - cur) % n + n) % n; if (d === 0) return 0; if (n === 2) return side2; return d === 1 ? 1 : d === n - 1 ? -1 : (d < n / 2 ? 2 : -2); };
+      function place(it, o, anim) {
+        const a = Math.abs(o); it.style.transition = anim ? '' : 'none';
+        it.style.transform = a === 0 ? 'translate3d(0,0,0) scale(1) rotateY(0deg)' : a === 1 ? `translate3d(${o * 62}%,0,-260px) scale(.8) rotateY(${-o * 26}deg)` : `translate3d(${Math.sign(o) * 30}%,0,-520px) scale(.6)`;
+        it.style.opacity = a === 0 ? 1 : a === 1 ? .55 : 0; it.style.zIndex = 3 - a; it.style.pointerEvents = a === 0 ? 'auto' : 'none'; it.classList.toggle('front', a === 0);
+      }
+      function renderGame() {
+        items.forEach((it, i) => { const g = games[i]; it.querySelector('.pk-logo').innerHTML = lgo[g.id](); it.querySelector('.pk-name').textContent = g.name; it.querySelector('.pk-sub').textContent = g.sub; });
+        $('pkDots').innerHTML = games.map((_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('');
+        items.forEach((it, i) => place(it, offsetOf(i), false));
+      }
+      const go = d => {
+        const n = games.length; cur = (cur + d + n) % n; put('neonLastGame', cur);
+        if (n === 2) { side2 = -d; const nf = items[cur]; place(nf, d, false); void nf.offsetWidth; } // новая игра приезжает с той стороны, куда нажали
+        $('pkDots').innerHTML = games.map((_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('');
+        items.forEach((it, i) => place(it, offsetOf(i), true));
+      };
+      let sx = null; track.addEventListener('pointerdown', e => { sx = e.clientX; }); addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 40) go(e.clientX < sx ? 1 : -1); sx = null; });
+      $('pkPrev').onclick = () => go(-1); $('pkNext').onclick = () => go(1);
+      addEventListener('keydown', e => { if (!$('playScreen').hidden || sheet.classList.contains('open')) return; if (e.key === 'ArrowLeft' && $('gamePicker').offsetParent) go(-1); if (e.key === 'ArrowRight' && $('gamePicker').offsetParent) go(1); });
+      renderGame();
+      // ---------- игровой экран ----------
+      const ps = $('playScreen'), slot = $('playSlot'), ga = $('gameArea'), dp = $('gameControls'); let phA, phD;
+      function enterPlay() {
+        $(games[cur].btn).click(); put('neonLastGame', cur);
+        phA = document.createComment('ga'); ga.before(phA); phD = document.createComment('dp'); dp.before(phD);
+        slot.append(ga, dp); ps.hidden = false; body.classList.add('fs-play'); window.scrollTo(0, 0); goFs();
+      }
+      function exitPlay() {
+        try { if (body.classList.contains('mode-tetris') || (typeof gameState !== 'undefined' && gameState.running)) $('stopBtn').click(); } catch (e) {}
+        if (phA) phA.replaceWith(ga); if (phD) phD.replaceWith(dp); phA = phD = null; ps.hidden = true; body.classList.remove('fs-play');
+      }
+      $('pkPlay').onclick = enterPlay; $('playExit').onclick = exitPlay;
+      addEventListener('keydown', e => { if (e.key === 'Escape') { if (!ps.hidden) exitPlay(); else closeSet(); } });
+      const sv = $('scoreValue'); if (sv) new MutationObserver(() => { $('hudScore').textContent = sv.textContent; }).observe(sv, { childList: true, characterData: true, subtree: true });
+      // ---------- бит музыки, наклон карточки и фона ----------
+      const audio = $('musicAudio'); let ac, an, data, beat = 0;
+      function setupAudio() { if (an) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); const src = ac.createMediaElementSource(audio); an = ac.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = .6; src.connect(an); an.connect(ac.destination); data = new Uint8Array(an.frequencyBinCount); } catch (e) { an = null; } }
+      audio.addEventListener('play', () => { setupAudio(); if (ac && ac.state === 'suspended') ac.resume(); });
+      
+      (function loop() {
+        requestAnimationFrame(loop); if (document.hidden) return;
+        if (get('neonGyro', '1') !== '1') { tilt.tx = tilt.ty = 0; }
+        tilt.x += (tilt.tx - tilt.x) * .08; tilt.y += (tilt.ty - tilt.y) * .08;
+        if (an && !audio.paused) { an.getByteFrequencyData(data); let s = 0; for (let i = 0; i < 6; i++) s += data[i]; const t = Math.min(1, Math.max(0, (s / 6 / 255 - .45) * 2.2)); beat += (t - beat) * (t > beat ? .6 : .15); } else beat *= .9;
+        const t = performance.now() / 1000;
+        root.style.setProperty('--beat', beat.toFixed(3)); root.style.setProperty('--gx', tilt.y.toFixed(3)); root.style.setProperty('--gy', tilt.x.toFixed(3));
+        if (track.offsetParent) { const tf = `perspective(800px) rotateX(${(10 + Math.sin(t * .6) * 2 - tilt.x * 14).toFixed(2)}deg) rotateY(${(Math.sin(t * .9) * 8 + tilt.y * 20).toFixed(2)}deg) scale(${(1 + beat * .05).toFixed(3)})`; items.forEach(it => { it.firstChild.style.transform = it.classList.contains('front') ? tf : ''; }); }
+      })();
     })();
   </script>
 </body>
