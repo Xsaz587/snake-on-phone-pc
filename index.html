@@ -712,6 +712,12 @@ body.theme-shader .pk-stage{perspective:none}
 body.theme-shader .pk-track{transform:none!important;transform-style:flat}
 body.theme-shader .pk-item{transform-style:flat}
 body.theme-shader .pk-item>*{transform:none!important}
+/* открытое окно не должно просвечивать сквозь стекло на другие */
+body:has(#settings.open) .shell,body:has(.modal-backdrop:not(.hidden-ui)) .shell{visibility:hidden}
+body:has(#settings.open) .shell .mobile-tabs{visibility:visible}
+body:has(.modal-backdrop:not(.hidden-ui)) #settings{visibility:hidden}
+.modal-backdrop{z-index:40}
+body.glass #settings .set-win header,body.theme-shader #settings .set-win header{background:var(--bg)!important}
 </style>
 </head>
 <body>
