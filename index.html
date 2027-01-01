@@ -154,7 +154,7 @@
     .hidden-ui { display: none !important; }
     .toast { position: fixed; right: 22px; bottom: 22px; z-index: 20; padding: 12px 15px; border: 1px solid var(--lime); color: var(--lime); background: #141a17; border-radius: 8px; font: 11px 'DM Mono', monospace; transform: translateY(20px); opacity: 0; pointer-events: none; transition: .25s ease; }
     .toast.show { transform: translateY(0); opacity: 1; }
-    .modal { max-height: calc(100vh - 36px); overflow-y: auto; }
+    .modal { max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px); overflow-y: auto; }
     .dpad { display: grid; grid-template-columns: repeat(3, 68px); grid-template-areas: '. up .' 'left pause right' '. down .'; gap: 5px; justify-content: center; margin-top: 13px; user-select: none; -webkit-user-select: none; }
     .dpad-btn { width: 68px; height: 68px; border: 0; border-radius: 50%; background: transparent; padding: 0; color: var(--cyan); font-size: 18px; touch-action: manipulation; transition: .12s ease; }
     .dpad-btn img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
@@ -475,7 +475,7 @@
     @keyframes pkSwap { from { opacity:0; } to { opacity:1; } }
     .pk-dots { display:flex; gap:6px; } .pk-dots i { width:7px; height:7px; border-radius:50%; background:var(--line); } .pk-dots i.on { background:var(--text); }
     #avatar { transform:scale(calc(1 + var(--beat,0)*.14)); filter:drop-shadow(0 0 calc(var(--beat,0)*14px) var(--lime)); }
-    #playScreen { position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; background:var(--bg); padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); touch-action:none; overscroll-behavior:none; }
+    #playScreen { position:fixed; inset:0; height:100vh; height:100dvh; z-index:50; display:flex; flex-direction:column; background:var(--bg); padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); touch-action:none; overscroll-behavior:none; }
     #playScreen[hidden] { display:none; }
     #playHud { display:flex; align-items:center; justify-content:space-between; padding:8px 12px; font:12px 'DM Mono',monospace; color:var(--text); }
     #playHud button { padding:7px 12px; border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:8px; font:12px 'DM Mono',monospace; }
@@ -483,7 +483,7 @@
     #playSlot { flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:0 8px; }
     #playSlot #gameArea { flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; padding:6px; }
     #playSlot #game { width:min(100%,calc(100vh - 300px)); width:min(100%,calc(100dvh - 300px)); height:auto; aspect-ratio:1; }
-    #playSlot #tetris { height:calc(100vh - 290px); height:calc(100dvh - 290px); width:auto; max-width:100%; }
+    #playSlot #tetris { height:auto; width:auto; max-width:100%; max-height:100%; aspect-ratio:1/2; flex:none; }
     #playSlot #gameControls { flex:none; margin:0 0 10px; }
     body.fs-play { overflow:hidden; }
     body.fs-play .shell { visibility:hidden; }
@@ -696,20 +696,22 @@ body.theme-brutal .bb-c{border:2px solid #000}.bb-c.gh{opacity:.6}
 
 /* тема: шейдеры (экспериментальная) */
 body.theme-shader{--bg:#04050d;--panel:rgba(10,12,28,.5);--panel-2:rgba(255,255,255,.08);--line:rgba(255,255,255,.22);--text:#f4f6ff;--muted:#aab2d6;--lime:#7dffe0;--cyan:#8fb4ff;--orange:#ffc98a;--red:#ff7ea8;--shadow:rgba(0,0,0,.3);background:transparent!important}
-html:has(body.theme-shader){background:#04050d}
+html:has(body.theme-shader){background:#1a0a2e}
 body.theme-shader::before,body.theme-shader .bgfx,body.theme-shader .snow{display:none}
-body.theme-shader .panel,body.theme-shader .modal,body.theme-shader .pk-card,body.theme-shader .set-win,body.theme-shader .mobile-tabs,body.theme-shader .stat,body.theme-shader .fs-dex{backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);border-color:rgba(255,255,255,.25)}
+body.theme-shader .panel,body.theme-shader .modal,body.theme-shader .pk-card,body.theme-shader .set-win,body.theme-shader .mobile-tabs,body.theme-shader .stat,body.theme-shader .fs-dex{border-color:rgba(255,255,255,.25)}
 body.theme-shader #playScreen,body.theme-shader #settings{background:transparent}
 body.theme-shader .primary-btn,body.theme-shader .avatar,body.theme-shader .fs-btn{box-shadow:0 0 24px rgba(125,255,224,.45)}
 #neonShader{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:none}
 body.theme-shader #neonShader{display:block}
-body.theme-shader{perspective:1400px}
-body.theme-shader .left-panel,body.theme-shader .right-panel,body.theme-shader .chat-panel,body.theme-shader .stat{transform:perspective(1100px) rotateY(calc(var(--gx,0)*5deg)) rotateX(calc(var(--gy,0)*-4deg));transform-style:preserve-3d;transition:transform .15s linear}
 body.theme-shader .panel,body.theme-shader .modal,body.theme-shader .set-win{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 45%,rgba(10,12,30,.5));border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -12px 24px rgba(0,0,0,.25),0 24px 50px rgba(0,0,0,.55),0 0 40px rgba(80,160,255,.12)}
 body.theme-shader .primary-btn,body.theme-shader .ghost-btn,body.theme-shader .icon-btn,body.theme-shader .mode-btn,body.theme-shader .skin,body.theme-shader .fs-btn{background-image:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%,rgba(0,0,0,.25));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 18px rgba(0,0,0,.45),0 0 20px rgba(125,255,224,.25);transition:transform .15s,box-shadow .15s}
 body.theme-shader .primary-btn:active,body.theme-shader .fs-btn:active{transform:translateY(3px) scale(.98);box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
 body.theme-shader .brand-mark{box-shadow:0 0 24px var(--lime),inset 0 0 12px var(--lime)}
 
+body.theme-shader .pk-stage{perspective:none}
+body.theme-shader .pk-track{transform:none!important;transform-style:flat}
+body.theme-shader .pk-item{transform-style:flat}
+body.theme-shader .pk-item>*{transform:none!important}
 </style>
 </head>
 <body>
@@ -810,6 +812,7 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
     function computeApiBase() { if (!noBackendHost) return '/api'; const saved = (localStorage.getItem('neonSnakeServerUrl') || '').trim().replace(/\/+$/, ''); if (!saved) return ''; return `${/^https?:\/\//i.test(saved) ? saved : 'http://' + saved}/api`; }
     const localStoreKey = 'neonSnakeOfflineProfiles';
     const activeProfileKey = 'neonSnakeActiveProfile';
+    const themePreferenceKey = 'neonSnakeTheme';
     let profiles = {};
     let activeProfileId = '';
     let lastBalance = null;
@@ -824,7 +827,7 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
     async function api(path, options = {}) { try { if (!apiBase) throw new Error('NO_SERVER'); const response = await fetch(`${apiBase}${path}`, { headers: { 'Content-Type': 'application/json' }, ...options }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Ошибка сервера'); return data; } catch (error) { if (path.startsWith('/lobbies') || path.startsWith('/friends') || path.startsWith('/chats')) throw new Error(netErrorText(error)); return localApi(path, options); } }
     function netErrorText(error) { if (/NO_SERVER/.test(error.message)) return 'Сначала укажи адрес сервера — IP компьютера, где запущен server.py.'; return /fetch|network|failed|connect|refus|timeout/i.test(error.message || '') ? 'Нет связи с сервером. Проверь IP и что server.py запущен на ПК.' : error.message; }
     function localApi(path, options) { const saved = JSON.parse(localStorage.getItem(localStoreKey) || '{}'); const method = options.method || 'GET'; if (path === '/players' && method === 'GET') return Object.values(saved).map(profile => ({ id: profile.id, name: profile.name, profile })); if (path === '/players' && method === 'POST') { const body = JSON.parse(options.body || '{}'); const name = body.name?.trim(); if (!name) throw new Error('Имя не может быть пустым'); const profile = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), name, level: 1, xp: 0, coins: 0, best: 0, totalScore: 0, totalRuns: 0, skin: 'lime', unlocked: ['lime'], dailyDate: todayKey(), missions: dailyMissions(todayKey()) }; saved[profile.id] = profile; localStorage.setItem(localStoreKey, JSON.stringify(saved)); return profile; } const id = path.split('/').pop(); if (method === 'PUT') { const profile = JSON.parse(options.body); saved[id] = profile; localStorage.setItem(localStoreKey, JSON.stringify(saved)); return profile; } return saved[id]; }
-    async function loadPlayers() { try { const players = await api('/players'); profiles = Object.fromEntries(players.map(item => [item.id, item.profile])); activeProfileId = players.some(item => item.id === localStorage.getItem(activeProfileKey)) ? localStorage.getItem(activeProfileKey) : players[0]?.id || ''; if (activeProfileId) localStorage.setItem(activeProfileKey, activeProfileId); renderPlayerList(players); if (!activeProfileId) openProfileModal(); else { renderAll(); applyTheme(profile().theme || 'light'); document.getElementById('friendCodeLabel').textContent = `КОД: ${activeProfileId.slice(0,8).toUpperCase()}`; drawIdle(); loadFriends(); } } catch (error) { openProfileModal(); toast('Запустите server.py: ' + error.message); } }
+    async function loadPlayers() { try { const players = await api('/players'); profiles = Object.fromEntries(players.map(item => [item.id, item.profile])); activeProfileId = players.some(item => item.id === localStorage.getItem(activeProfileKey)) ? localStorage.getItem(activeProfileKey) : players[0]?.id || ''; if (activeProfileId) localStorage.setItem(activeProfileKey, activeProfileId); renderPlayerList(players); if (!activeProfileId) { applyTheme(storedTheme()); syncThemeButtons(storedTheme()); openProfileModal(); } else { renderAll(); applyTheme(profile().theme || storedTheme()); syncThemeButtons(profile().theme || storedTheme()); document.getElementById('friendCodeLabel').textContent = `КОД: ${activeProfileId.slice(0,8).toUpperCase()}`; drawIdle(); loadFriends(); } } catch (error) { applyTheme(storedTheme()); syncThemeButtons(storedTheme()); openProfileModal(); toast('Запустите server.py: ' + error.message); } }
     async function save() { const current = profile(); if (current) await api(`/players/${current.id}`, { method: 'PUT', body: JSON.stringify(current) }); }
     function profile() { return profiles[activeProfileId]; }
     function openProfileModal() { document.getElementById('profileModal').classList.remove('hidden-ui'); setTimeout(() => document.getElementById('profileInput').focus(), 30); }
@@ -844,7 +847,7 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
     async function startLobbyMatch() { if (!activeLobby) return; try { activeLobby = await lobbyRequest(`/lobbies/${activeLobby.code}/start`, 'POST', { playerId: activeProfileId }); renderLobby(activeLobby); beginLobbyMatch(); } catch (error) { toast(error.message); } }
     function leaveLobby() { clearInterval(lobbyPoll); activeLobby = null; lobbyMatchStarted = false; lastLobbyEmoteId = ''; document.getElementById('gameEmotes').classList.add('hidden-ui'); document.getElementById('lobbyRoom').classList.add('hidden-ui'); document.getElementById('lobbySetup').classList.remove('hidden-ui'); document.getElementById('lobbyTitle').textContent = 'Создать арену'; document.getElementById('lobbyDescription').textContent = 'Пригласите друзей кодом. Матч начнётся только после готовности всех участников.'; }
     function renderPlayerList(players) { document.getElementById('playerList').innerHTML = players.length ? players.map(item => `<button class="player-option" data-player="${item.id}"><span>${escapeHtml(item.name)}</span><small>LVL ${String(item.profile.level).padStart(2, '0')} · ${item.profile.best} BEST</small></button>`).join('') : '<small style="color:var(--muted)">Пока нет игроков. Создайте первого.</small>'; document.querySelectorAll('[data-player]').forEach(button => button.addEventListener('click', () => selectPlayer(button.dataset.player))); }
-    async function selectPlayer(id) { activeProfileId = id; selectedFriendId = ''; chatCache = []; localStorage.setItem(activeProfileKey, id); closeProfileModal(); renderAll(); applyTheme(profile().theme || 'light'); document.getElementById('friendCodeLabel').textContent = `КОД: ${id.slice(0,8).toUpperCase()}`; await loadFriends(); drawIdle(); toast(`Профиль ${profile().name} загружен`); }
+    async function selectPlayer(id) { activeProfileId = id; selectedFriendId = ''; chatCache = []; localStorage.setItem(activeProfileKey, id); closeProfileModal(); renderAll(); applyTheme(profile().theme || storedTheme()); syncThemeButtons(profile().theme || storedTheme()); document.getElementById('friendCodeLabel').textContent = `КОД: ${id.slice(0,8).toUpperCase()}`; await loadFriends(); drawIdle(); toast(`Профиль ${profile().name} загружен`); }
     function renderAll() { renderProfiles(); renderProfile(); renderSkins(); renderLeaderboard(); }
     function renderProfiles() { const select = document.getElementById('profileSelect'); select.innerHTML = Object.values(profiles).map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join(''); select.value = activeProfileId; }
     function todayKey(offset = 0) { const date = new Date(); date.setDate(date.getDate() + offset); return date.toISOString().slice(0, 10); }
@@ -913,7 +916,7 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
     document.getElementById('recoverConfirm').addEventListener('click', () => { const p = profile(); p.adViews = (p.adViews || []).filter(t => t > Date.now() - 3600000); p.adViews.push(Date.now()); if (adMode === 'coins') { addCoins(AD_COIN_REWARD, 'реклама'); toast(`Реклама: +${AD_COIN_REWARD} ◈`); } else { const missed = p.previousMissions?.find(m => m.id === recoveryMissionId); if (missed) { p.missions.push({ ...missed, done: false, recovered: true }); p.previousMissions = p.previousMissions.filter(m => m.id !== recoveryMissionId); save(); renderAll(); toast('Прогресс восстановлен'); } } save(); updateAdNote(); renderProfile(); document.getElementById('adModal').classList.add('hidden-ui'); });
     document.getElementById('adClose').addEventListener('click', () => { const video = document.getElementById('adVideo'); video.pause(); video.currentTime = 0; document.getElementById('adModal').classList.add('hidden-ui'); });
     document.getElementById('walletAdBtn').addEventListener('click', openWalletAd);
-    document.querySelectorAll('[data-theme-choice]').forEach(button => button.addEventListener('click', () => { const p = profile(); if (!p) return; p.theme = button.dataset.themeChoice; applyTheme(p.theme); save(); renderProfile(); }));
+    document.querySelectorAll('[data-theme-choice]').forEach(button => button.addEventListener('click', () => { const theme = button.dataset.themeChoice, p = profile(); if (p) { p.theme = theme; save().catch(error => toast('Тему не удалось сохранить в профиль: ' + error.message)); } try { localStorage.setItem(themePreferenceKey, theme); } catch (error) { toast('Не удалось сохранить выбранную тему: ' + error.message); } applyTheme(theme); syncThemeButtons(theme); renderProfile(); }));
     document.querySelectorAll('[data-lobby-emote]').forEach(button => button.addEventListener('click', () => sendLobbyEmote(button.dataset.lobbyEmote)));
     document.getElementById('addFriendBtn').addEventListener('click', addFriendFromInput);
     document.getElementById('friendSearch').addEventListener('keydown', e => { if (e.key === 'Enter') addFriendFromInput(); });
@@ -929,6 +932,8 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
     document.getElementById('musicDrop').addEventListener('drop', e => { e.preventDefault(); e.currentTarget.classList.remove('dragging'); const file = [...(e.dataTransfer?.files || [])].find(item => item.type.startsWith('audio/')); if (file) saveMusicFile(file); else toast('Перетащи аудиофайл'); });
     document.querySelectorAll('[data-mobile-tab]').forEach(tab => tab.addEventListener('click', () => { const target = tab.dataset.mobileTab; document.querySelectorAll('[data-mobile-tab]').forEach(item => item.classList.toggle('active', item === tab)); document.querySelectorAll('[data-mobile-view]').forEach(view => view.classList.toggle('active', view.dataset.mobileView === target)); if (target === 'chat') loadFriends(); }));
     function applyTheme(theme) { const c = document.body.classList; c.remove('theme-light','theme-prism','theme-newyear','theme-halloween','theme-minimal','theme-brutal','theme-shader'); if (theme === 'shader') c.add('theme-shader'); if (window.neonShader) window.neonShader(theme === 'shader'); if (theme === 'minimal') c.add('theme-minimal'); if (theme === 'brutal') c.add('theme-brutal'); window.neonBoard = { minimal: '#f1f1ee', brutal: '#fffbe8', shader: 'rgba(4,5,13,.55)' }[theme] || '#11151d'; if (theme === 'light') c.add('theme-light'); if (theme === 'prism') c.add('theme-prism'); if (theme === 'newyear') { c.add('theme-newyear'); if (window.setSeason) window.setSeason('ny'); } if (theme === 'halloween') { c.add('theme-halloween'); if (window.setSeason) window.setSeason('hw'); } }
+    function storedTheme() { return localStorage.getItem(themePreferenceKey) || 'light'; }
+    function syncThemeButtons(theme) { document.querySelectorAll('[data-theme-choice]').forEach(button => button.classList.toggle('active', button.dataset.themeChoice === theme)); }
     let friends = [];
     let selectedFriendId = '';
     let chatCache = [];
@@ -983,7 +988,7 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
     document.getElementById('chatImageInput').addEventListener('change', e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) sendChatImage(file); });
     if (noBackendHost) { document.getElementById('serverRow').classList.remove('hidden-ui'); document.getElementById('serverHint').classList.remove('hidden-ui'); document.getElementById('serverUrlInput').value = localStorage.getItem('neonSnakeServerUrl') || ''; }
     document.getElementById('saveServerBtn').addEventListener('click', () => { const value = document.getElementById('serverUrlInput').value.trim(); localStorage.setItem('neonSnakeServerUrl', value); apiBase = computeApiBase(); loadPlayers(); toast(value ? 'Адрес сервера сохранён' : 'Адрес сервера очищен'); });
-    async function createProfile() { const input = document.getElementById('profileInput'); const name = input.value.trim(); if (!name) return input.focus(); try { const p = await api('/players', { method: 'POST', body: JSON.stringify({ name }) }); profiles[p.id] = p; activeProfileId = p.id; localStorage.setItem(activeProfileKey, activeProfileId); closeProfileModal(); input.value = ''; renderAll(); applyTheme(p.theme || 'light'); document.getElementById('friendCodeLabel').textContent = `КОД: ${p.id.slice(0,8).toUpperCase()}`; await loadFriends(); drawIdle(); toast(`Профиль ${name} создан на сервере`); } catch (error) { toast(error.message); } }
+    async function createProfile() { const input = document.getElementById('profileInput'); const name = input.value.trim(); if (!name) return input.focus(); try { const p = await api('/players', { method: 'POST', body: JSON.stringify({ name }) }); p.theme ||= storedTheme(); profiles[p.id] = p; activeProfileId = p.id; localStorage.setItem(activeProfileKey, activeProfileId); closeProfileModal(); input.value = ''; renderAll(); applyTheme(p.theme); document.getElementById('friendCodeLabel').textContent = `КОД: ${p.id.slice(0,8).toUpperCase()}`; await loadFriends(); drawIdle(); toast(`Профиль ${name} создан на сервере`); } catch (error) { toast(error.message); } }
 
     /* ===== Тетрис ===== */
     (function () {
@@ -1371,91 +1376,87 @@ document.addEventListener("DOMContentLoaded",function(){window.applySeason();doc
       })();
     })();
 
-    /* ===== Тема «Шейдеры»: тяжёлый WebGL-фон ===== */
+    /* ===== Тема «Шейдеры»: неоновый WebGL-фон ===== */
     (function () {
-      let cv, gl, raf, on = false, U = {}, t0 = performance.now();
+      let cv = null, gl = null, raf = 0, U = {};
+      const t0 = performance.now();
       const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
-      const FS = `precision highp float;uniform vec2 R;uniform float T,B;uniform vec2 G;
-mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
-float tor(vec3 p,vec2 t){return length(vec2(length(p.xz)-t.x,p.y))-t.y;}
-float rbox(vec3 p,vec3 b,float r){vec3 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
-float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
-vec2 map(vec3 p){
- float t=T;vec2 r=vec2(p.y+1.3,0.);
- vec3 q=p-vec3(0.,.15+.08*sin(t*.8),0.);q.xz*=rot(t*.30);q.yz*=rot(t*.45);
- vec3 q2=q;q2.xy*=rot(1.5708);q2.xz*=rot(t*.25);
- float k=1.+B*.12;
- float d=smin(tor(q,vec2(1.05*k,.17)),tor(q2,vec2(1.05*k,.17)),.25);
- d=smin(d,length(q)-.42*k,.3);
- if(d<r.x)r=vec2(d,1.);
- for(int i=0;i<3;i++){float f=float(i);float a=t*.6+f*2.094;
-  vec3 c=vec3(cos(a)*2.3,.2+sin(t*.9+f*2.)*.5,sin(a)*2.3);
-  float s=length(p-c)-.3;if(s<r.x)r=vec2(s,2.+f);}
- for(int i=0;i<4;i++){float f=float(i);vec3 c=vec3(sin(f*1.9+1.)*4.,-.5+sin(t*.5+f)*.4,cos(f*2.3)*4.);
-  vec3 w=p-c;w.xz*=rot(t*.4+f);w.yz*=rot(t*.3);float s=rbox(w,vec3(.25),.08);if(s<r.x)r=vec2(s,5.);}
- return r;}
-vec2 march(vec3 ro,vec3 rd){float t=0.,id=-1.;for(int i=0;i<90;i++){vec2 h=map(ro+rd*t);if(h.x<.0008*t){id=h.y;break;}t+=h.x*.85;if(t>35.)break;}return vec2(t,id);}
-vec3 nor(vec3 p){vec2 e=vec2(.0012,0.);return normalize(vec3(map(p+e.xyy).x-map(p-e.xyy).x,map(p+e.yxy).x-map(p-e.yxy).x,map(p+e.yyx).x-map(p-e.yyx).x));}
-float shadow(vec3 ro,vec3 rd){float s=1.,t=.05;for(int i=0;i<28;i++){float h=map(ro+rd*t).x;s=min(s,8.*h/t);t+=clamp(h,.03,.5);if(s<.01||t>12.)break;}return clamp(s,0.,1.);}
-float ao(vec3 p,vec3 n){float o=0.,s=1.;for(int i=1;i<=5;i++){float h=.05*float(i);o+=(h-map(p+n*h).x)*s;s*=.7;}return clamp(1.-1.6*o,0.,1.);}
-vec3 env(vec3 rd){float h=clamp(rd.y,0.,1.);vec3 c=mix(vec3(.42,.14,.55),vec3(.012,.02,.07),pow(h,.4));
- c+=vec3(1.,.45,.65)*pow(max(dot(rd,normalize(vec3(.25,.1,-1.))),0.),90.)*1.6;c+=vec3(.15,.45,1.)*exp(-abs(rd.y)*16.)*.5;
- vec2 sp=rd.xz/(rd.y+1.2)*60.;vec2 i=floor(sp);float hs=fract(sin(dot(i,vec2(12.9,78.2)))*43758.5);c+=step(.985,hs)*smoothstep(.4,.0,length(fract(sp)-.5))*step(0.,rd.y)*.9;return c;}
-vec3 light(vec3 p,vec3 n,vec3 rd,float id,float t,out float refl){
- vec3 al=vec3(.02,.03,.06);float em=0.;refl=.25;float sh=48.;
- if(id<.5){vec2 g=.5-abs(fract(p.xz*.5)-.5);float l=smoothstep(.04,.0,min(g.x,g.y))*exp(-length(p.xz)*.1);
-  al=vec3(.015,.02,.05)+l*mix(vec3(0.,.9,1.),vec3(1.,.2,.7),.5+.5*sin(p.x*.3+T*.4))*1.6;em=l*.9;refl=.5;}
- else if(id<1.5){al=vec3(.9,.78,.55);refl=.75;sh=120.;}
- else if(id<2.5){al=vec3(.1,.8,1.);refl=.6;em=.35;}
- else if(id<3.5){al=vec3(1.,.2,.7);refl=.6;em=.35;}
- else if(id<4.5){al=vec3(1.,.7,.2);refl=.6;em=.35;}
- else{al=vec3(.5,.35,.9);refl=.55;em=.15;}
- vec3 L=normalize(vec3(-.5,.9,.7));float s=shadow(p+n*.02,L);float df=max(dot(n,L),0.)*s;
- vec3 c1=vec3(cos(T*.5)*3.,1.2,sin(T*.5)*3.)-p,c2=vec3(-cos(T*.5)*3.,1.,-sin(T*.5)*3.)-p;
- vec3 lc=vec3(.0)+vec3(1.,.9,.8)*df*1.1;
- lc+=vec3(0.,.8,1.)*max(dot(n,normalize(c1)),0.)*3./(1.+dot(c1,c1)*.35);
- lc+=vec3(1.,.15,.6)*max(dot(n,normalize(c2)),0.)*3./(1.+dot(c2,c2)*.35);
- float a=ao(p,n),fr=pow(1.-max(dot(n,-rd),0.),4.);
- vec3 col=al*(lc+vec3(.18,.12,.3)*a)*a;col+=al*em*1.4;
- col+=vec3(1.)*pow(max(dot(reflect(-L,n),-rd),0.),sh)*s*(id<.5?.4:1.2);col+=fr*vec3(.5,.7,1.)*.35*a;return col;}
-vec3 shade(vec3 ro,vec3 rd){vec2 h=march(ro,rd);if(h.y<0.)return env(rd);
- vec3 p=ro+rd*h.x,n=nor(p);float refl;vec3 col=light(p,n,rd,h.y,h.x,refl);
- float fr=pow(1.-max(dot(n,-rd),0.),3.);float k=clamp(refl*(.5+.7*fr),0.,1.);
- vec3 rr=reflect(rd,n);vec2 h2=march(p+n*.01,rr);vec3 rc;
- if(h2.y<0.)rc=env(rr);else{vec3 p2=p+n*.01+rr*h2.x;float r2;rc=light(p2,nor(p2),rr,h2.y,h2.x,r2);rc=mix(rc,env(rr),clamp(h2.x/25.,0.,1.));}
- col=mix(col,rc,k);return mix(col,env(rd)*.9,1.-exp(-h.x*.035));}
+      const FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 R,G;uniform float T,B;
+float hash(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p+19.19);return fract(p.x*p.y);}
 void main(){
- vec2 uv=(gl_FragCoord.xy*2.-R)/min(R.x,R.y);
- float ar=max(R.y/R.x-1.,0.);float a=T*.12+G.x*.6;
- vec3 ro=vec3(sin(a)*(6.4+ar*3.),1.5+G.y*.8+.4*sin(T*.2),cos(a)*(6.4+ar*3.));
- vec3 f=normalize(vec3(0.,-.1,0.)-ro),r=normalize(cross(vec3(0,1,0),f)),u=cross(f,r);
- vec3 rd=normalize(f*1.9+r*uv.x+u*uv.y);
- vec3 col=shade(ro,rd);
- col+=.15*vec3(.3,.6,1.)*B;col*=1.-.35*dot(uv*.5,uv*.5);
- col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);col=pow(clamp(col,0.,1.),vec3(.4545));
- col+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
- gl_FragColor=vec4(col,1.);}`;
-      function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+ vec2 uv=gl_FragCoord.xy/R;
+ float x=(uv.x-.5)*R.x/R.y+G.x*.03;
+ float hor=.40+G.y*.02;
+ vec3 col=mix(vec3(.30,.08,.40),vec3(.02,.03,.11),smoothstep(hor,1.,uv.y));
+ for(int i=0;i<3;i++){float f=float(i);
+  float y=.66+.09*f+.05*sin(x*(3.+f)+T*(.25+.1*f)+f*2.);
+  float d=(uv.y-y)*14.;
+  col+=mix(vec3(.05,.9,.7),vec3(.5,.25,1.),f*.5)*exp(-d*d)*.22;}
+ vec2 c=floor(gl_FragCoord.xy/3.);
+ float st=step(.994,hash(c))*(.5+.5*sin(T*2.+hash(c+7.)*6.28));
+ col+=st*step(hor,uv.y)*.8;
+ vec2 s=vec2(x,uv.y-hor-.09);
+ float sun=1.-smoothstep(.150,.154,length(s));
+ float cut=step(.35,fract(s.y*34.-T*.4))+step(0.,s.y);
+ col=mix(col,mix(vec3(1.,.15,.55),vec3(1.,.8,.25),clamp(s.y*4.+.5,0.,1.)),sun*min(cut,1.));
+ if(uv.y<hor){
+  float d=hor-uv.y+.015;
+  vec2 q=vec2(x/d*.9,.28/d+fract(T*.7));
+  vec2 dist=.5-abs(fract(q)-.5);
+  float px=1./R.y;
+  vec2 f=px*vec2(.9/d*(1.+abs(x)/d),.28/(d*d));
+  vec2 cov=clamp((vec2(.018)+f*.5-dist)/f,0.,1.)*min(vec2(1.),.036/f+.35);
+  cov=mix(cov,vec2(.036),smoothstep(.35,.9,f));
+  float line=max(cov.x,cov.y);
+  float fade=smoothstep(0.,.14,hor-uv.y);
+  col=vec3(.04,.02,.10)+mix(vec3(1.,.2,.7),vec3(.1,.85,1.),clamp(d*2.5,0.,1.))*line*fade*(.8+B*.5);
+ }
+ col+=vec3(1.,.3,.7)*exp(-abs(uv.y-hor)*28.)*(.45+B*.3);
+ gl_FragColor=vec4(col,1.);
+}`;
+      function shader(type, src) { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; }
+      function setup() {
+        const pr = gl.createProgram();
+        gl.attachShader(pr, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, shader(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
+        gl.useProgram(pr);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        const a = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+        ['R', 'G', 'T', 'B'].forEach(k => { U[k] = gl.getUniformLocation(pr, k); });
+        return true;
+      }
       function init() {
         cv = document.createElement('canvas'); cv.id = 'neonShader'; document.body.prepend(cv);
-        gl = cv.getContext('webgl', { antialias: false, powerPreference: 'high-performance' }); if (!gl) return false;
-        const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
-        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false; gl.useProgram(pr);
-        const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-        const l = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
-        ['R', 'T', 'B', 'G'].forEach(k => { U[k] = gl.getUniformLocation(pr, k); }); return true;
+        gl = cv.getContext('webgl', { alpha: false, antialias: false });
+        if (!gl || !setup()) { cv.remove(); cv = gl = null; return false; }
+        cv.addEventListener('webglcontextlost', e => { e.preventDefault(); cv.style.visibility = 'hidden'; });
+        cv.addEventListener('webglcontextrestored', () => { if (setup()) cv.style.visibility = ''; });
+        return true;
       }
       function frame() {
-        if (!on) return; raf = requestAnimationFrame(frame); if (document.hidden) return;
-        const r = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(innerWidth * r), h = Math.round(innerHeight * r);
-        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
-        const cs = getComputedStyle(document.documentElement);
-        gl.uniform2f(U.R, w, h); gl.uniform1f(U.T, (performance.now() - t0) / 1000); gl.uniform1f(U.B, parseFloat(cs.getPropertyValue('--beat')) || 0);
-        gl.uniform2f(U.G, parseFloat(cs.getPropertyValue('--gx')) || 0, -(parseFloat(cs.getPropertyValue('--gy')) || 0)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        raf = requestAnimationFrame(frame);
+        if (document.hidden || gl.isContextLost()) return;
+        const r = Math.min(devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * r), h = Math.round(cv.clientHeight * r);
+        if (!w || !h) return;
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+        gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+        const cs = document.documentElement.style, n = k => parseFloat(cs.getPropertyValue(k)) || 0;
+        gl.uniform2f(U.R, gl.drawingBufferWidth, gl.drawingBufferHeight);
+        gl.uniform2f(U.G, n('--gx'), -n('--gy'));
+        gl.uniform1f(U.T, ((performance.now() - t0) / 1000) % 600);
+        gl.uniform1f(U.B, n('--beat'));
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
       window.neonShader = function (v) {
-        if (v && !gl && !(cv && cv.isConnected && gl)) { if (!init()) { if (cv) cv.remove(); cv = gl = null; document.body.classList.remove('theme-shader'); window.toast && window.toast('WebGL недоступен'); return; } }
-        if (v && !on) { on = true; frame(); } else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+        cancelAnimationFrame(raf);
+        if (!v) return;
+        if (!gl && !init()) { document.body.classList.remove('theme-shader'); window.toast && window.toast('WebGL недоступен'); return; }
+        frame();
       };
     })();
 
